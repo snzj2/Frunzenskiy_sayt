@@ -154,15 +154,16 @@ CSRF_COOKIE_SECURE = os.getenv("DJANGO_CSRF_COOKIE_SECURE", "0") == "1"
 # Admin panel theme: Django Jazzmin
 # -----------------------------------------------------------------------------
 JAZZMIN_SETTINGS = {
-    "site_title": "Админ-панель ПМК «Фрунзенский»",
-    "site_header": "ПМК «Фрунзенский»",
-    "site_brand": "ПМК «Фрунзенский»",
+    "site_title": "Админ-панель ПМДЦ «Фрунзенский»",
+    "site_header": "ПМДЦ «Фрунзенский»",
+    "site_brand": "ПМДЦ «Фрунзенский»",
     "welcome_sign": "Панель управления сайтом",
     "copyright": "Подростково-молодёжный центр Фрунзенского района",
     "search_model": [
         "news.News",
         "events.Event",
         "clubs.Club",
+        "clubs.Studio",
         "applications.Application",
     ],
     "topmenu_links": [
@@ -192,6 +193,8 @@ JAZZMIN_SETTINGS = {
         "news.News": "fas fa-newspaper",
         "events.Event": "fas fa-calendar-days",
         "clubs.Club": "fas fa-people-group",
+        "clubs.StudioDirection": "fas fa-route",
+        "clubs.Studio": "fas fa-guitar",
         "applications.Application": "fas fa-inbox",
         "core.Direction": "fas fa-compass",
         "core.Location": "fas fa-location-dot",
@@ -199,6 +202,7 @@ JAZZMIN_SETTINGS = {
         "core.DocumentCategory": "fas fa-folder-open",
         "core.HomepageSettings": "fas fa-house",
         "core.DobroCenterPage": "fas fa-hand-holding-heart",
+        "core.DobroCenterAction": "fas fa-heart-circle-plus",
     },
     "default_icon_parents": "fas fa-folder",
     "default_icon_children": "fas fa-circle",

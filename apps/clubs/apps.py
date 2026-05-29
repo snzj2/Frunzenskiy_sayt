@@ -4,4 +4,4 @@ from django.apps import AppConfig
 class ClubsConfig(AppConfig):
     default_auto_field = "django.db.models.BigAutoField"
     name = "apps.clubs"
-    verbose_name = "Клубы и студии"
+    verbose_name = "Клубы, площадки и студии"

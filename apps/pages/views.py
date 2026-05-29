@@ -5,8 +5,8 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
 from apps.applications.models import Application
-from apps.clubs.models import Club
-from apps.core.models import Direction, DobroCenterPage, Document, HomepageSettings, Location, PublishStatus
+from apps.clubs.models import Club, Studio
+from apps.core.models import Direction, DobroCenterAction, DobroCenterPage, Document, HomepageSettings, Location, PublishStatus
 from apps.events.models import Event
 from apps.news.models import News
 
@@ -22,7 +22,11 @@ def _published_events():
 
 
 def _active_clubs():
-    return Club.objects.exclude(status=Club.Status.ARCHIVED).select_related("direction", "location")
+    return Club.objects.exclude(status=Club.Status.ARCHIVED).select_related("location")
+
+
+def _active_studios():
+    return Studio.objects.exclude(status=Studio.Status.ARCHIVED).select_related("direction", "location")
 
 
 def _paginate(request, queryset, per_page=9):
@@ -41,7 +45,7 @@ def home(request):
         "main_news": _published_news().filter(is_main=True)[:news_count] or _published_news()[:news_count],
         "main_events": _published_events().filter(start_datetime__gte=timezone.now()).order_by("start_datetime")[:events_count],
         "main_clubs": _active_clubs().filter(is_main=True)[:clubs_count] or _active_clubs()[:clubs_count],
-        "locations": Location.objects.filter(is_active=True)[:6],
+        "locations": Location.objects.filter(is_active=True).order_by("title"),
     }
     return render(request, "site/home.html", context)
 
@@ -103,24 +107,52 @@ def event_detail(request, slug):
     return render(request, "site/event_detail.html", {"event": event, "form": form})
 
 
+def _studio_groups_for_page():
+    """Группы студий для блока «Студии и направления».
+
+    Студии выводятся только из модели Studio. В коде больше нет демо-HTML: если в админке
+    не создано ни одной активной студии, блок остаётся пустым.
+    """
+    studios = list(_active_studios().order_by("direction__order", "direction__title", "order", "title"))
+    groups = []
+    current_key = object()
+
+    for studio in studios:
+        key = studio.direction_id or 0
+        if key != current_key:
+            current_key = key
+            direction = studio.direction
+            groups.append(
+                {
+                    "direction": direction,
+                    "slug": direction.slug if direction else "none",
+                    "title": direction.title if direction else "Без направления",
+                    "description": direction.description if direction else "",
+                    "studios": [],
+                }
+            )
+        groups[-1]["studios"].append(studio)
+
+    return groups, len(studios)
+
+
 def clubs_list(request):
     queryset = _active_clubs()
     q = request.GET.get("q", "").strip()
-    direction = request.GET.get("direction", "").strip()
     fmt = request.GET.get("format", "").strip()
     if q:
         queryset = queryset.filter(Q(title__icontains=q) | Q(short_description__icontains=q) | Q(description__icontains=q) | Q(leader_name__icontains=q))
-    if direction:
-        queryset = queryset.filter(direction__slug=direction)
     if fmt:
         queryset = queryset.filter(format=fmt)
+
+    studio_groups, studios_total = _studio_groups_for_page()
     context = {
         "page_obj": _paginate(request, queryset, 9),
-        "directions": Direction.objects.filter(is_active=True),
-        "selected_direction": direction,
         "selected_format": fmt,
         "formats": Club.Format.choices,
         "q": q,
+        "studio_groups": studio_groups,
+        "studios_total": studios_total,
     }
     return render(request, "site/clubs_list.html", context)
 
@@ -133,9 +165,22 @@ def club_detail(request, slug):
         application.application_type = Application.Type.CLUB
         application.club = club
         application.save()
-        messages.success(request, "Заявка в клуб или студию отправлена. Сотрудник центра свяжется с вами.")
+        messages.success(request, "Заявка в клуб отправлена. Сотрудник центра свяжется с вами.")
         return redirect("pages:club_detail", slug=club.slug)
     return render(request, "site/club_detail.html", {"club": club, "form": form})
+
+
+def studio_detail(request, slug):
+    studio = get_object_or_404(_active_studios(), slug=slug)
+    form = BaseApplicationForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        application = form.save(commit=False)
+        application.application_type = Application.Type.CLUB
+        application.studio = studio
+        application.save()
+        messages.success(request, "Заявка в студию отправлена. Сотрудник центра свяжется с вами.")
+        return redirect("pages:studio_detail", slug=studio.slug)
+    return render(request, "site/studio_detail.html", {"studio": studio, "form": form})
 
 
 def documents(request):
@@ -145,7 +190,12 @@ def documents(request):
 
 def dobrocenter(request):
     page = DobroCenterPage.objects.filter(is_published=True).order_by("-updated_at").first()
-    return render(request, "site/dobrocenter.html", {"page": page})
+    actions = (
+        DobroCenterAction.objects.filter(status=DobroCenterAction.Status.PUBLISHED)
+        .select_related("location")
+        .order_by("-is_highlighted", "order", "action_datetime", "title")
+    )
+    return render(request, "site/dobrocenter.html", {"page": page, "actions": actions})
 
 
 def contacts(request):
@@ -156,7 +206,7 @@ def contacts(request):
         application.save()
         messages.success(request, "Сообщение отправлено. Спасибо за обращение!")
         return redirect("pages:contacts")
-    return render(request, "site/contacts.html", {"locations": Location.objects.filter(is_active=True), "form": form})
+    return render(request, "site/contacts.html", {"locations": Location.objects.filter(is_active=True).order_by("title"), "form": form})
 
 
 def about(request):

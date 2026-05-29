@@ -79,7 +79,7 @@ function initFilterableList() {
 
 initFilterableList();
 
-// Фильтр для блока "Студии и направления" на странице клубов
+// Фильтр блока "Студии и направления". Карточки студий уже рендерятся Django из базы.
 function initStudiosFilter() {
   const root = document.querySelector('[data-studio-filter]');
   if (!root) return;
@@ -95,48 +95,65 @@ function initStudiosFilter() {
 
   if (!direction || !cost || !ageInput || !applyBtn || !groupsRoot || !modal) return;
 
-  const data = [
-    ['Музыкальное', 'Студия гитары «Аккорд»', '10-18'], ['Музыкальное', 'Студия фортепиано', '10-18'], ['Музыкальное', 'Скрипка', '12-25'],
-    ['Вокальное', 'Студия эстрадного вокала', '10-18'], ['Вокальное', 'Вокальная студия', '10-18'], ['Вокальное', 'Вокально-инструментальные ансамбли', '10-18'], ['Вокальное', 'Студия вокала / ансамблевое пение', '10-18'],
-    ['Танцевальное', 'Студия «Лаборатория танца»', '10-25'], ['Танцевальное', 'Ансамбль танца «Романтика»', '10-25'], ['Танцевальное', 'Пауэрлифтинг', '10-25'], ['Танцевальное', 'Спортивно-бальные танцы', '10-25'], ['Танцевальное', 'Студия акробатического рок-н-ролла «ЛИДЕР»', '10-25'], ['Танцевальное', 'Студия современного танца', '10-25'], ['Танцевальное', 'Студия современного танца «HEADWAY»', '10-25'], ['Танцевальное', 'Танцевально-акробатическая студия «FITBOLDANCE»', '10-25'], ['Танцевальное', 'Танцевальный класс «Геппи»', '10-25'], ['Танцевальное', 'Театр танца «Жемчужины Петербурга»', '10-25'], ['Танцевальное', 'Хореографический ансамбль «Каприз»', '10-25'], ['Танцевальное', 'Хореографический ансамбль «СМАЙЛ»', '10-25'],
-    ['Театральное', 'Театр-студия «Мы»', '10-18'],
-    ['Изобразительное', 'ИЗО-студия «Акварель»', '8-18'], ['Изобразительное', 'ИЗО-студия «Арт-город»', '8-18'], ['Изобразительное', 'Изостудия «Волшебная кисточка»', '8-18'], ['Изобразительное', 'Студия «Палитра»', '8-18'], ['Изобразительное', 'Студия живописи и мультипликации', '8-18'], ['Изобразительное', 'Студия росписи фарфора', '8-18'], ['Изобразительное', 'Художественная студия', '8-18'],
-    ['Патриотическое', 'Студия исторический средневековый бой «Клуб Пересвет»', '12-18'],
-    ['Спортивное', 'Армейский рукопашный бой (АРБ)', '10-25'], ['Спортивное', 'Ашихара каратэ', '10-25'], ['Спортивное', 'Бокс', '10-25'], ['Спортивное', 'Военно-тактические игры. Страйкбол', '10-25'], ['Спортивное', 'Волейбол', '10-25'], ['Спортивное', 'Каратэ', '10-25'], ['Спортивное', 'Настольный теннис', '10-25'], ['Спортивное', 'ОФП с элементами боевых искусств', '10-25'], ['Спортивное', 'Самбо', '10-25'], ['Спортивное', 'Секция «Своя игра»: шахматы, шашки, настольные игры', '10-25'], ['Спортивное', 'Страйкбол и Лазертаг', '10-25'], ['Спортивное', 'Стретчинг', '10-25'], ['Спортивное', 'Студия «Осознанный стретчинг»', '10-25'], ['Спортивное', 'Студия Саберфайтинг', '10-25'], ['Спортивное', 'Техника уличной самообороны', '10-25'], ['Спортивное', 'Тренажерный зал', '10-25'], ['Спортивное', 'Тхэквондо', '10-25'], ['Спортивное', 'Тяжелая атлетика', '10-25'], ['Спортивное', 'Шахматы', '10-25'],
-    ['Другие направления', 'Волонтёрство', '12-25'], ['Другие направления', 'Место свободного общения', '12-25'], ['Другие направления', 'Место свободного общения («Гармония»)', '12-25'], ['Другие направления', 'Место свободного общения («Искра»)', '12-25'], ['Другие направления', 'Место свободного общения («Молоко»)', '12-25'], ['Другие направления', 'Место свободного общения («Прогресс»)', '12-25'], ['Другие направления', 'Место свободного общения («Романтика»)', '12-25'], ['Другие направления', 'Место свободного общения («Современник»)', '12-25'], ['Другие направления', 'Место свободного общения («Старт»)', '12-25'], ['Другие направления', 'Место свободного общения («Факел»)', '12-25'], ['Другие направления', 'Место свободного общения («Юность»)', '12-25'], ['Другие направления', 'Место свободного общения (3ФДНО / ВПК им. 3-й Фрунзенской дивизии)', '12-25'], ['Другие направления', 'Студия английского языка «Английский клуб»', '12-25'], ['Другие направления', 'Студия красоты и здоровья', '12-25']
-  ].map(([category, title, age]) => ({ category, title, age, cost: 'бесплатно' }));
+  const studioItems = [...groupsRoot.querySelectorAll('[data-studio-item]')];
+  const studioGroups = [...groupsRoot.querySelectorAll('[data-studio-group]')];
 
-  const categoryDescriptions = {
-    'Музыкальное': 'Инструменты, чувство ритма, музыкальный слух и сценическая практика.',
-    'Вокальное': 'Постановка голоса, дыхание, ансамблевое пение и выступления.',
-    'Танцевальное': 'Хореография, пластика, координация, сцена и динамика.',
-    'Театральное': 'Актёрское мастерство, сценическая речь и работа в команде.',
-    'Изобразительное': 'Рисунок, живопись, композиция и прикладное творчество.',
-    'Патриотическое': 'Историческая реконструкция, командность и дисциплина.',
-    'Спортивное': 'Сила, выносливость, дисциплина и соревновательные форматы.',
-    'Другие направления': 'Коммуникация, мягкие навыки, полезные практики и сообщества.'
-  };
-
-  function inAgeRange(itemAge, ageValue) {
-    if (!ageValue) return true;
-    const [min, max] = String(itemAge || '').split('-').map(Number);
-    if (!Number.isFinite(min) || !Number.isFinite(max)) return true;
-    return ageValue >= min && ageValue <= max;
+  function toNumber(value, fallback) {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : fallback;
   }
 
-  function openModal(studio) {
+  function matchesAge(card, rawAge) {
+    if (!rawAge) return true;
+    const age = Number(rawAge);
+    if (!Number.isFinite(age)) return true;
+    const min = toNumber(card.dataset.ageMin, 0);
+    const max = toNumber(card.dataset.ageMax, 99);
+    return age >= min && age <= max;
+  }
+
+  function studioWord(count) {
+    const mod10 = count % 10;
+    const mod100 = count % 100;
+    if (mod10 === 1 && mod100 !== 11) return 'студия';
+    if ([2, 3, 4].includes(mod10) && ![12, 13, 14].includes(mod100)) return 'студии';
+    return 'студий';
+  }
+
+  function setText(selector, value) {
+    const node = modal.querySelector(selector);
+    if (node) node.textContent = value || '';
+  }
+
+  function openModal(card) {
+    const data = card.dataset;
     modal.classList.remove('hidden');
     modal.setAttribute('aria-hidden', 'false');
-    modal.querySelector('[data-modal-direction]').textContent = `${studio.category.toUpperCase()} НАПРАВЛЕНИЕ`;
-    modal.querySelector('[data-modal-title]').textContent = studio.title;
-    modal.querySelector('[data-modal-description]').textContent = categoryDescriptions[studio.category];
-    modal.querySelector('[data-modal-direction-tag]').textContent = studio.category;
-    modal.querySelector('[data-modal-age]').textContent = `Возраст: ${studio.age} лет`;
-    modal.querySelector('[data-modal-cost]').textContent = 'Стоимость: бесплатно';
-    modal.querySelector('[data-modal-about]').textContent = `${studio.title} помогает развивать навыки в направлении «${studio.category.toLowerCase()}» в безопасной и поддерживающей среде.`;
-    modal.querySelector('[data-modal-audience]').textContent = `Подойдёт участникам ${studio.age} лет, кто хочет регулярно заниматься, прокачивать навыки и участвовать в мероприятиях центра.`;
-    modal.querySelector('[data-modal-important]').textContent = 'Расписание, площадку и наличие мест лучше уточнять у администратора центра перед записью.';
-    modal.querySelector('[data-modal-program]').innerHTML = '<li>основы и практика по направлению</li><li>работа с педагогом и в группе</li><li>подготовка к выступлениям и проектам</li>';
+
+    setText('[data-modal-direction]', `${(data.directionTitle || 'Без направления').toUpperCase()} НАПРАВЛЕНИЕ`);
+    setText('[data-modal-title]', data.title);
+    setText('[data-modal-description]', data.description);
+    setText('[data-modal-direction-tag]', data.directionTitle || 'Без направления');
+    setText('[data-modal-age]', `Возраст: ${data.ageLabel || 'уточняется'}`);
+    setText('[data-modal-cost]', `Стоимость: ${data.costLabel || card.querySelector('.studio-card-tags span:nth-child(2)')?.textContent?.replace('Стоимость: ', '') || 'уточняется'}`);
+    setText('[data-modal-about]', data.about || data.description);
+    setText('[data-modal-program]', data.program || data.schedule || 'Расписание уточняется');
+    setText('[data-modal-audience]', data.location || 'Площадка уточняется');
+    setText('[data-modal-important]', data.important || 'Перед записью уточните расписание, наличие мест и требования у администратора центра.');
+
+    const mapLink = modal.querySelector('[data-modal-map]');
+    if (mapLink) {
+      if (data.mapUrl) {
+        mapLink.href = data.mapUrl;
+        mapLink.classList.remove('hidden');
+      } else {
+        mapLink.removeAttribute('href');
+        mapLink.classList.add('hidden');
+      }
+    }
+
+    const detailLink = modal.querySelector('[data-modal-detail]');
+    if (detailLink) detailLink.href = data.detailUrl || '#';
   }
 
   function closeModal() {
@@ -145,70 +162,62 @@ function initStudiosFilter() {
   }
 
   modal.querySelectorAll('[data-studio-modal-close]').forEach((btn) => btn.addEventListener('click', closeModal));
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !modal.classList.contains('hidden')) closeModal();
+  });
 
   function applyStudiosFilter() {
     const selectedDirection = direction.value;
     const selectedCost = cost.value;
-    const ageValue = Number(ageInput.value);
-    const hasAge = Number.isFinite(ageValue) && ageInput.value !== '';
+    const ageValue = ageInput.value;
+    let visible = 0;
 
-    const filtered = data.filter((item) => {
-      const directionOk = selectedDirection === 'all' || item.category === selectedDirection;
-      const costOk = selectedCost === 'all' || item.cost === selectedCost;
-      const ageOk = !hasAge || inAgeRange(item.age, ageValue);
-      return directionOk && costOk && ageOk;
+    studioItems.forEach((card) => {
+      const directionOk = selectedDirection === 'all' || card.dataset.direction === selectedDirection;
+      const costOk = selectedCost === 'all' || card.dataset.cost === selectedCost;
+      const ageOk = matchesAge(card, ageValue);
+      const show = directionOk && costOk && ageOk;
+      card.classList.toggle('hidden', !show);
+      if (show) visible += 1;
     });
 
-    groupsRoot.innerHTML = '';
-    const grouped = filtered.reduce((acc, item) => {
-      (acc[item.category] ||= []).push(item);
-      return acc;
-    }, {});
-
-    Object.entries(grouped).forEach(([category, studios]) => {
-      const section = document.createElement('article');
-      section.className = 'studios-direction-block';
-      section.innerHTML = `
-        <div class="studios-direction-head">
-          <h3>${category} направление</h3>
-          <span>${studios.length} ${studios.length === 1 ? 'студия' : 'студии'}</span>
-        </div>
-        <p>${categoryDescriptions[category]}</p>
-        <div class="studios-cards-grid">
-          ${studios.map((studio) => `
-            <article class="studio-card" tabindex="0">
-              <div class="studio-card-top"><span class="studio-chip">${studio.category}</span><span class="studio-arrow">↗</span></div>
-              <h4>${studio.title}</h4>
-              <p>${categoryDescriptions[category]}</p>
-              <div class="studio-card-tags"><span>Возраст: ${studio.age} лет</span><span>Стоимость: бесплатно</span></div>
-              <button type="button" class="studio-link">Подробнее о студии</button>
-            </article>
-          `).join('')}
-        </div>
-      `;
-      groupsRoot.append(section);
-
-      const cards = section.querySelectorAll('.studio-card');
-      cards.forEach((card, idx) => {
-        const studio = studios[idx];
-        const handler = () => openModal(studio);
-        card.addEventListener('click', handler);
-        card.addEventListener('keydown', (event) => {
-          if (event.key === 'Enter' || event.key === ' ') {
-            event.preventDefault();
-            handler();
-          }
-        });
-      });
+    studioGroups.forEach((group) => {
+      const visibleCards = [...group.querySelectorAll('[data-studio-item]:not(.hidden)')];
+      group.classList.toggle('hidden', visibleCards.length === 0);
+      const count = group.querySelector('[data-studio-group-count]');
+      if (count) count.textContent = String(visibleCards.length);
     });
 
-    if (countNode) countNode.textContent = `Показано ${filtered.length} студий.`;
-    if (emptyState) emptyState.classList.toggle('hidden', filtered.length > 0);
+    if (countNode) countNode.textContent = `Показано ${visible} ${studioWord(visible)}.`;
+    if (emptyState) {
+      if (studioItems.length === 0) {
+        emptyState.textContent = 'Студии пока не добавлены. Добавьте в админке «Направление студий», затем «Студию» — она появится здесь.';
+        emptyState.classList.remove('hidden');
+      } else {
+        emptyState.textContent = 'Студии по заданным фильтрам не найдены.';
+        emptyState.classList.toggle('hidden', visible > 0);
+      }
+    }
   }
+
+  studioItems.forEach((card) => {
+    const handler = () => openModal(card);
+    card.addEventListener('click', (event) => {
+      if (event.target.closest('a, button')) return;
+      handler();
+    });
+    card.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        handler();
+      }
+    });
+  });
 
   applyBtn.addEventListener('click', applyStudiosFilter);
   direction.addEventListener('change', applyStudiosFilter);
   cost.addEventListener('change', applyStudiosFilter);
+  ageInput.addEventListener('input', applyStudiosFilter);
   ageInput.addEventListener('keydown', (event) => {
     if (event.key === 'Enter') applyStudiosFilter();
   });
@@ -218,29 +227,26 @@ function initStudiosFilter() {
 
 initStudiosFilter();
 
-// Кликабельные карточки клубов с переходом в Яндекс Карты
+// Кликабельные карточки клубов с переходом в Яндекс Карты без поломки ссылок "Подробнее"
 function initClubMapCards() {
-  if (!location.pathname.endsWith('clubs.html')) return;
-  const clubsSectionCards = document.querySelector('.section .cards');
-  if (!clubsSectionCards) return;
-  const cards = [...clubsSectionCards.querySelectorAll('.card')];
+  const cards = [...document.querySelectorAll('[data-map-url]')].filter((card) => card.dataset.mapUrl);
   if (!cards.length) return;
 
   cards.forEach((card) => {
-    const meta = card.querySelector('.meta');
-    if (!meta) return;
-    const address = meta.textContent.trim();
-    const url = `https://yandex.ru/maps/?text=${encodeURIComponent(address)}`;
+    const url = card.dataset.mapUrl;
+    const address = card.querySelector('.meta')?.textContent?.trim() || 'площадка';
 
     card.classList.add('club-map-card');
     card.setAttribute('tabindex', '0');
-    card.setAttribute('role', 'link');
     card.setAttribute('aria-label', `Открыть на карте: ${address}`);
 
     const openMap = () => window.open(url, '_blank', 'noopener');
-    card.addEventListener('click', openMap);
+    card.addEventListener('click', (event) => {
+      if (event.target.closest('a, button, input, select, textarea')) return;
+      openMap();
+    });
     card.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter' || event.key === ' ') {
+      if ((event.key === 'Enter' || event.key === ' ') && !event.target.closest('a, button, input, select, textarea')) {
         event.preventDefault();
         openMap();
       }
@@ -332,11 +338,62 @@ function initInterestsWheel() {
 
 initInterestsWheel();
 
+// Построение маршрута из блока с Яндекс Картой на главной
+function initRouteBuilder() {
+  const root = document.querySelector('[data-route-builder]');
+  if (!root) return;
+
+  const fromInput = root.querySelector('[data-route-from]');
+  const toSelect = root.querySelector('[data-route-to]');
+  const submitButton = root.querySelector('[data-route-submit]');
+  const status = root.querySelector('[data-route-status]');
+
+  if (!fromInput || !toSelect || !submitButton) return;
+
+  function setStatus(message, type) {
+    if (!status) return;
+    status.textContent = message;
+    status.classList.toggle('is-error', type === 'error');
+    status.classList.toggle('is-success', type === 'success');
+  }
+
+  function buildRoute() {
+    const from = fromInput.value.trim();
+    const to = toSelect.value.trim();
+
+    if (!from) {
+      setStatus('Введите точку отправления: адрес, метро или ориентир.', 'error');
+      fromInput.focus();
+      return;
+    }
+    if (!to) {
+      setStatus('Выберите клуб или площадку из списка.', 'error');
+      toSelect.focus();
+      return;
+    }
+
+    const routeUrl = `https://yandex.ru/maps/?rtext=${encodeURIComponent(from)}~${encodeURIComponent(to)}&rtt=auto`;
+    setStatus('Открываем маршрут в Яндекс Картах…', 'success');
+    window.open(routeUrl, '_blank', 'noopener');
+  }
+
+  submitButton.addEventListener('click', buildRoute);
+  fromInput.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      buildRoute();
+    }
+  });
+}
+
+initRouteBuilder();
+
 // Обратная связь
 const feedbackForms = document.querySelectorAll('[data-feedback-form]');
 feedbackForms.forEach((form) => {
   const message = form.querySelector('[data-form-message]');
   form.addEventListener('submit', (event) => {
+    if (form.dataset.serverForm === 'true') { return; }
     event.preventDefault();
     if (message) {
       message.textContent = 'Спасибо! Ваше обращение принято. Специалист свяжется с вами в рабочее время.';

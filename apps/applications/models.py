@@ -29,7 +29,15 @@ class Application(models.Model):
     )
     club = models.ForeignKey(
         "clubs.Club",
-        verbose_name="Клуб / студия",
+        verbose_name="Клуб",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="applications",
+    )
+    studio = models.ForeignKey(
+        "clubs.Studio",
+        verbose_name="Студия",
         on_delete=models.SET_NULL,
         null=True,
         blank=True,
@@ -52,10 +60,10 @@ class Application(models.Model):
             raise ValidationError("Нужно указать телефон или email.")
         if self.application_type == self.Type.EVENT and not self.event:
             raise ValidationError("Для записи на мероприятие нужно выбрать мероприятие.")
-        if self.application_type == self.Type.CLUB and not self.club:
-            raise ValidationError("Для записи в клуб нужно выбрать клуб или студию.")
-        if self.application_type == self.Type.FEEDBACK and (self.event or self.club):
-            raise ValidationError("Обратная связь не должна быть привязана к клубу или мероприятию.")
+        if self.application_type == self.Type.CLUB and not (self.club or self.studio):
+            raise ValidationError("Для записи в клуб или студию нужно выбрать клуб или студию.")
+        if self.application_type == self.Type.FEEDBACK and (self.event or self.club or self.studio):
+            raise ValidationError("Обратная связь не должна быть привязана к клубу, студии или мероприятию.")
 
     def __str__(self) -> str:
         return f"{self.full_name} — {self.get_application_type_display()}"

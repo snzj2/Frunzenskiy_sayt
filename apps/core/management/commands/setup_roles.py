@@ -21,6 +21,8 @@ ROLE_CONFIG = {
     "Редактор: клубы, студии, мероприятия, новости, главная": {
         "models": {
             ("clubs", "club"): ["add", "change", "view"],
+            ("clubs", "studio"): ["add", "change", "view"],
+            ("clubs", "studiodirection"): ["add", "change", "view"],
             ("events", "event"): ["add", "change", "view"],
             ("news", "news"): ["add", "change", "view"],
             ("news", "newsimage"): ["add", "change", "delete", "view"],

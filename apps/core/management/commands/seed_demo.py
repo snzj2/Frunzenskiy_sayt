@@ -1,8 +1,8 @@
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 
-from apps.clubs.models import Club
-from apps.core.models import Direction, DobroCenterPage, HomepageSettings, Location, PublishStatus
+from apps.clubs.models import Club, Studio, StudioDirection
+from apps.core.models import Direction, DobroCenterAction, DobroCenterPage, HomepageSettings, Location, PublishStatus
 from apps.events.models import Event
 from apps.news.models import News
 
@@ -16,7 +16,7 @@ class Command(BaseCommand):
             directions[title], _ = Direction.objects.get_or_create(title=title, defaults={"description": f"Направление: {title}"})
 
         location, _ = Location.objects.get_or_create(
-            title="Главная площадка ПМК «Фрунзенский»",
+            title="Главная площадка ПМДЦ «Фрунзенский»",
             defaults={
                 "address": "Санкт-Петербург, Фрунзенский район",
                 "working_hours": "Пн–Пт 10:00–20:00",
@@ -38,27 +38,29 @@ class Command(BaseCommand):
         )
 
         club_data = [
-            ("Медиа-студия", "Медиа", "Фото, видео, монтаж и основы ведения социальных сетей."),
-            ("Театральная лаборатория", "Творчество", "Актёрское мастерство, сценическая речь и постановки."),
-            ("Волонтёрский штаб", "Добровольчество", "Подготовка и участие в добровольческих проектах района."),
+            ("ПМК «Искра»", "Творческая клубная площадка для подростков и молодёжи."),
+            ("ПМК «Старт»", "Спортивные и досуговые программы Фрунзенского района."),
+            ("Дом молодёжи «Купчино»", "Районная площадка для мероприятий, клубов и инициатив."),
         ]
-        for title, direction, description in club_data:
+        for title, description in club_data:
             Club.objects.get_or_create(
                 title=title,
                 defaults={
                     "short_description": description,
-                    "description": description + " Занятия проходят в дружеской атмосфере под руководством наставника.",
-                    "direction": directions[direction],
+                    "description": description + " Подробности можно отредактировать в админке.",
                     "location": location,
                     "format": Club.Format.OFFLINE,
-                    "schedule": "Вт, Чт 16:00–18:00",
+                    "schedule": "Пн–Пт 16:00–20:00",
                     "age_min": 12,
                     "age_max": 18,
-                    "leader_name": "Руководитель направления",
+                    "leader_name": "Администратор площадки",
                     "is_main": True,
                     "status": Club.Status.ACTIVE,
                 },
             )
+
+        # Студии не создаём демо-данными: блок «Студии и направления» должен наполняться только из админки.
+        # Чтобы студия появилась на сайте, создайте в админке «Направление студий», затем «Студию».
 
         event_data = [
             ("Открытый мастер-класс по медиа", "Медиа", 3),
@@ -77,7 +79,7 @@ class Command(BaseCommand):
                     "direction": directions[direction],
                     "age_min": 12,
                     "age_max": 35,
-                    "organizer": "ПМК «Фрунзенский»",
+                    "organizer": "ПМДЦ «Фрунзенский»",
                     "is_main": True,
                     "status": Event.Status.PUBLISHED,
                 },
@@ -106,5 +108,25 @@ class Command(BaseCommand):
                 "email": "dobro@example.ru",
             },
         )
+
+
+        action_data = [
+            ("Акция «Тёплый двор»", "Благоустройство дворовых территорий и помощь жителям.", "Суббота, 16:00", True),
+            ("Проект «Наставник рядом»", "Поддержка подростков старшими волонтёрами и наставниками.", "Еженедельно", False),
+            ("Медиа-команда Доброцентра", "Освещение социальных инициатив в фото/видео формате.", "Смешанный формат", False),
+        ]
+        for order, (title, description, schedule_text, highlighted) in enumerate(action_data, start=1):
+            DobroCenterAction.objects.get_or_create(
+                title=title,
+                defaults={
+                    "short_description": description,
+                    "description": description,
+                    "schedule_text": schedule_text,
+                    "location": location,
+                    "is_highlighted": highlighted,
+                    "status": DobroCenterAction.Status.PUBLISHED,
+                    "order": order,
+                },
+            )
 
         self.stdout.write(self.style.SUCCESS("Демонстрационные данные созданы. Откройте http://127.0.0.1:8000/"))

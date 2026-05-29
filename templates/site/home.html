@@ -1,5 +1,5 @@
 {% extends "site/base.html" %}
-{% block title %}ПМК «Фрунзенский» — пространство возможностей{% endblock %}
+{% block title %}ПМДЦ «Фрунзенский» — пространство возможностей{% endblock %}
 {% block content %}
 <section class="hero">
   <div>
@@ -23,7 +23,7 @@
       {% for event in main_events %}
         <article class="card">
           {% include "site/includes/card_image.html" with image=event.preview_image alt=event.title fallback=event.title %}
-          <h3>{{ event.title }}{% if event.location %} <a class="event-location-link" href="{% url 'pages:clubs_list' %}">{{ event.location.title }}</a>{% endif %}</h3>
+          <h3>{{ event.title }}{% if event.location %} <a class="event-location-link" href="{{ event.location.map_url }}" target="_blank" rel="noreferrer">{{ event.location.title }}</a>{% endif %}</h3>
           <p class="meta">{{ event.start_datetime|date:"d E" }} · {{ event.start_datetime|time:"H:i" }} · {{ event.get_format_display }}</p>
           <p>{{ event.short_description|default:event.description|truncatechars:140 }}</p>
           <a class="pill-link" href="{{ event.get_absolute_url }}">Подробнее</a>
@@ -50,7 +50,7 @@
     {% for club in main_clubs %}
       <article class="card">
         <h3>{{ club.title }}</h3>
-        <p class="meta">{% if club.age_min or club.age_max %}{{ club.age_min|default:"" }}–{{ club.age_max|default:"" }} лет · {% endif %}{% if club.direction %}{{ club.direction.title }} · {% endif %}{{ club.get_format_display }}</p>
+        <p class="meta">{% if club.age_min or club.age_max %}{{ club.age_min|default:"" }}–{{ club.age_max|default:"" }} лет · {% endif %}{{ club.get_format_display }}</p>
         <p>{{ club.short_description|default:club.description|truncatechars:120 }}</p>
         <span class="tag {% if club.status == 'active' %}status-open{% elif club.status == 'temporarily_unavailable' %}status-soon{% else %}status-full{% endif %}">{{ club.get_status_display }}</span>
         <div class="card-actions"><a class="pill-link" href="{{ club.get_absolute_url }}">Подробнее</a></div>
@@ -83,23 +83,84 @@
     <p>Не знаешь, с чего начать? Крути колесо — и мы подскажем, что посмотреть на сайте.</p>
     <p class="meta">Один запуск — и ты увидишь подходящее направление, клубы и активности.</p>
     <div class="wheel-game">
-      <div class="wheel-wrap"><div class="wheel-pointer" aria-hidden="true"></div><div class="wheel-disc" data-wheel-disc role="img" aria-label="Колесо интересов с направлениями"><span class="wheel-label wheel-label-1">Спорт</span><span class="wheel-label wheel-label-2">Медиа и digital</span><span class="wheel-label wheel-label-3">Творчество</span><span class="wheel-label wheel-label-4">Волонтёрство</span><span class="wheel-label wheel-label-5">Интеллект</span><span class="wheel-label wheel-label-6">Мероприятия</span><div class="wheel-center">ПМК</div></div></div>
+      <div class="wheel-wrap"><div class="wheel-pointer" aria-hidden="true"></div><div class="wheel-disc" data-wheel-disc role="img" aria-label="Колесо интересов с направлениями"><span class="wheel-label wheel-label-1">Спорт</span><span class="wheel-label wheel-label-2">Медиа и digital</span><span class="wheel-label wheel-label-3">Творчество</span><span class="wheel-label wheel-label-4">Волонтёрство</span><span class="wheel-label wheel-label-5">Интеллект</span><span class="wheel-label wheel-label-6">Мероприятия</span><div class="wheel-center">ПМДЦ</div></div></div>
       <div class="wheel-controls"><button class="btn btn-primary" type="button" data-wheel-spin>Крутить колесо</button><button class="btn btn-ghost hidden" type="button" data-wheel-reset>Попробовать ещё</button></div>
       <article class="wheel-result hidden" data-wheel-result aria-live="polite"><h3 data-wheel-title></h3><p data-wheel-description></p><ul data-wheel-list></ul></article>
     </div>
   </article>
 </section>
 
-<section class="section">
-  <div class="section-head"><h2 class="section-title">Карта площадок и клубов</h2></div>
-  <div class="map-wrap">
-    <div class="map-canvas" aria-label="Схема площадок Фрунзенского района"><span class="pin" style="left:20%;top:40%"></span><span class="pin"></span><span class="pin"></span><span class="pin"></span></div>
+<section class="section route-map-section" id="locations-map">
+  <div class="section-head">
     <div>
-      <div class="filters"><select data-filter-control="location"><option value="all">Все локации</option>{% for location in locations %}<option value="{{ location.title|lower }}">{{ location.title }}</option>{% endfor %}</select></div>
-      <ul data-list-root>
-        {% for location in locations %}<li data-item data-location="{{ location.title|lower }}">{{ location.title }}, {{ location.address }}</li>{% empty %}<li data-item>Площадки появятся после добавления в админ-панели.</li>{% endfor %}
-      </ul>
-      <p data-empty-state class="hidden">По выбранному фильтру площадки не найдены.</p>
+      <span class="badge route-badge">Площадки рядом · маршрут в один клик</span>
+      <h2 class="section-title">Карта площадок и клубов</h2>
+    </div>
+    <a class="pill-link" href="{% url 'pages:clubs_list' %}">Все локации</a>
+  </div>
+
+  <div class="route-map-panel" data-route-builder>
+    <article class="route-card">
+      <div class="route-card-head">
+        <span class="route-card-icon" aria-hidden="true">↗</span>
+        <div>
+          <h3>Построить маршрут</h3>
+          <p>Введите адрес, метро или ориентир — маршрут откроется в Яндекс Картах.</p>
+        </div>
+      </div>
+
+      <div class="route-form">
+        <label class="route-field">
+          <span>Откуда едем?</span>
+          <input class="form-field" type="text" data-route-from placeholder="Например: метро Купчино" autocomplete="street-address">
+        </label>
+        <label class="route-field">
+          <span>Куда едем?</span>
+          <select class="form-field" data-route-to>
+            <option value="">Выберите клуб или площадку</option>
+            {% if locations %}
+              <optgroup label="Площадки из админ-панели">
+                {% for location in locations %}
+                  <option value="{% if location.address %}{{ location.title }}, {{ location.address }}{% else %}{{ location.title }}{% endif %}">{{ location.title }}{% if location.address %} — {{ location.address }}{% endif %}</option>
+                {% endfor %}
+              </optgroup>
+            {% endif %}
+            <optgroup label="Основные адреса на карте">
+              <option value="Санкт-Петербург, Купчинская улица, 32к1">Купчинская 32к1</option>
+              <option value="Санкт-Петербург, Купчинская улица, 23к1">Купчинская 23к1</option>
+              <option value="Санкт-Петербург, Купчинская улица, 15">Купчинская 15</option>
+              <option value="Санкт-Петербург, Пловдивская улица, 9">Пловдивская 9</option>
+              <option value="Санкт-Петербург, Бухарестская улица, 91А">Бухарестская 91А</option>
+              <option value="Санкт-Петербург, Софийская улица, 44">Софийская 44</option>
+              <option value="Санкт-Петербург, Софийская улица, 47к1">Софийская 47к1</option>
+              <option value="Санкт-Петербург, Будапештская улица, 49">Будапештская 49</option>
+              <option value="Санкт-Петербург, Будапештская улица, 33">Будапештская 33</option>
+              <option value="Санкт-Петербург, улица Олеко Дундича, 34">Олеко Дундича 34</option>
+              <option value="Санкт-Петербург, Бухарестская улица, 31к1">Бухарестская 31к1</option>
+              <option value="Санкт-Петербург, Боровая улица, 48">Боровая 48</option>
+              <option value="Санкт-Петербург, улица Димитрова, 18к1">Димитрова 18к1</option>
+              <option value="Санкт-Петербург, Бухарестская улица, 114к1">Бухарестская 114к1</option>
+              <option value="Санкт-Петербург, Софийская улица, 39к1">Софийская 39к1</option>
+              <option value="Санкт-Петербург, улица Олеко Дундича, 32">Олеко Дундича 32</option>
+            </optgroup>
+          </select>
+        </label>
+        <button class="btn btn-primary route-button" type="button" data-route-submit>Построить маршрут</button>
+      </div>
+      <p class="route-status" data-route-status aria-live="polite">Подсказка: можно написать адрес полностью или просто название ближайшего метро.</p>
+    </article>
+
+    <div class="route-map-frame">
+      <iframe
+        class="yandex-map-frame"
+        src="https://yandex.ru/map-widget/v1/?um=constructor%3A7dfa1e1625a1c2125dc89b4277ba9f831f379cc8b281a86fc51f654196269eff&amp;source=constructor"
+        width="100%"
+        height="500"
+        frameborder="0"
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"
+        title="Карта площадок и клубов ПМДЦ Фрунзенский">
+      </iframe>
     </div>
   </div>
 </section>

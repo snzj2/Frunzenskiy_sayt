@@ -1,15 +1,21 @@
 {% extends "site/base.html" %}
-{% block title %}Контакты — ПМК «Фрунзенский»{% endblock %}
+{% block title %}Контакты — ПМДЦ «Фрунзенский»{% endblock %}
 {% block content %}
 <p class="breadcrumbs"><a href="{% url 'pages:home' %}">Главная</a> / Контакты</p>
 <section class="section">
   <h1 class="section-title">Контакты</h1>
   <div class="map-wrap">
-    <div class="map-canvas" aria-label="Карта площадок"><span class="pin" style="left:20%;top:42%"></span><span class="pin"></span><span class="pin"></span><span class="pin"></span></div>
+    <div class="map-canvas location-map" aria-label="Карта площадок">
+      {% for location in locations %}
+        <a class="pin map-pin-link" href="{{ location.map_url }}" target="_blank" rel="noreferrer" title="{{ location.title }}" aria-label="Открыть {{ location.title }} на Яндекс Картах"></a>
+      {% empty %}
+        <span class="map-empty">Площадки будут добавлены через админку.</span>
+      {% endfor %}
+    </div>
     <div>
       <h3>Основные контакты</h3>
       <p>Телефон: +7 (812) 123-45-67</p><p>Email: info@centerfrunze.ru</p><p>График: Пн–Пт 10:00–19:00</p>
-      <ul>{% for location in locations %}<li>{{ location.title }}: {{ location.address }}{% if location.phone %}, {{ location.phone }}{% endif %}</li>{% empty %}<li>Площадки будут добавлены через админку.</li>{% endfor %}</ul>
+      <ul class="location-list">{% for location in locations %}<li><a href="{{ location.map_url }}" target="_blank" rel="noreferrer">{{ location.title }}: {{ location.address }}</a>{% if location.phone %}, {{ location.phone }}{% endif %}</li>{% empty %}<li>Площадки будут добавлены через админку.</li>{% endfor %}</ul>
     </div>
   </div>
 </section>
