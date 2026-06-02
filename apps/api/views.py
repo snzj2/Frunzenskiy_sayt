@@ -91,6 +91,7 @@ def club_list(request):
             "leader_name": item.leader_name,
             "status": item.status,
             "preview_image": _absolute_media_url(request, item.preview_image),
+            "detail_image": _absolute_media_url(request, item.detail_image),
         }
         for item in queryset[:100]
     ]

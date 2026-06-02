@@ -14,7 +14,7 @@ class ClubAdmin(admin.ModelAdmin):
     filter_horizontal = ("events",)
     readonly_fields = ("created_at", "updated_at")
     fieldsets = (
-        ("Основное", {"fields": ("title", "slug", "short_description", "description", "preview_image")} ),
+        ("Основное", {"fields": ("title", "slug", "short_description", "description", "preview_image", "detail_image")} ),
         ("Площадка клуба", {"fields": ("location", "format", "status", "is_main")} ),
         ("Расписание и возраст", {"fields": ("schedule", "age_min", "age_max")} ),
         ("Контакты", {"fields": ("leader_name", "contact_phone", "contact_email", "social_url")} ),

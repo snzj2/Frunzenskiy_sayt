@@ -4,7 +4,7 @@
 <p class="breadcrumbs"><a href="{% url 'pages:home' %}">Главная</a> / <a href="{% url 'pages:clubs_list' %}">Клубы и студии</a> / {{ studio.title }}</p>
 <section class="hero">
   <div><span class="badge">{{ studio.get_format_display }}{% if studio.direction %} · {{ studio.direction.title }}{% endif %}</span><h1>{{ studio.title }}</h1><p>{{ studio.short_description|default:studio.description|truncatechars:220 }}</p></div>
-  <div class="hero-photo" role="img" aria-label="{{ studio.title }}">{% if studio.preview_image %}<img src="{{ studio.preview_image.url }}" alt="{{ studio.title }}">{% else %}Фото-заглушка: {{ studio.title }}{% endif %}</div>
+  <div class="hero-photo{% if studio.preview_image %} hero-photo--image{% endif %}" role="img" aria-label="{{ studio.title }}">{% if studio.preview_image %}<img src="{{ studio.preview_image.url }}" alt="{{ studio.title }}">{% else %}Фото-заглушка: {{ studio.title }}{% endif %}</div>
 </section>
 <section class="detail-grid">
   <article class="section">

@@ -2,11 +2,12 @@ from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 
 from apps.applications.models import Application
 from apps.clubs.models import Club, Studio
-from apps.core.models import Direction, DobroCenterAction, DobroCenterPage, Document, HomepageSettings, Location, PublishStatus
+from apps.core.models import AboutPageSettings, Direction, DobroCenterAction, DobroCenterPage, Document, DocumentCategory, HomepageSettings, LeadershipMember, Location, PublishStatus
 from apps.events.models import Event
 from apps.news.models import News
 
@@ -185,7 +186,8 @@ def studio_detail(request, slug):
 
 def documents(request):
     docs = Document.objects.filter(status=PublishStatus.PUBLISHED).select_related("category")
-    return render(request, "site/documents.html", {"documents": docs})
+    categories = DocumentCategory.objects.filter(documents__status=PublishStatus.PUBLISHED).distinct().order_by("title")
+    return render(request, "site/documents.html", {"documents": docs, "categories": categories})
 
 
 def dobrocenter(request):
@@ -195,7 +197,15 @@ def dobrocenter(request):
         .select_related("location")
         .order_by("-is_highlighted", "order", "action_datetime", "title")
     )
-    return render(request, "site/dobrocenter.html", {"page": page, "actions": actions})
+    volunteer_form = FeedbackForm(request.POST or None)
+    if request.method == "POST" and volunteer_form.is_valid():
+        application = volunteer_form.save(commit=False)
+        application.application_type = Application.Type.FEEDBACK
+        application.comment = f"Заявка волонтёра. {application.comment}".strip()
+        application.save()
+        messages.success(request, "Заявка волонтёра отправлена. Сотрудник Доброцентра свяжется с вами.")
+        return redirect(f"{reverse('pages:dobrocenter')}#volunteer-form")
+    return render(request, "site/dobrocenter.html", {"page": page, "actions": actions, "volunteer_form": volunteer_form})
 
 
 def contacts(request):
@@ -210,8 +220,18 @@ def contacts(request):
 
 
 def about(request):
-    return render(request, "site/about.html")
+    about_settings = AboutPageSettings.objects.filter(is_active=True).order_by("-updated_at").first()
+    leadership_members = LeadershipMember.objects.filter(is_active=True).order_by("order", "full_name")
+    return render(request, "site/about.html", {"about_settings": about_settings, "leadership_members": leadership_members})
 
 
 def anticorruption(request):
-    return render(request, "site/anticorruption.html")
+    docs = (
+        Document.objects.filter(
+            status=PublishStatus.PUBLISHED,
+            category__title__icontains="корруп",
+        )
+        .select_related("category")
+        .order_by("-published_at", "title")
+    )
+    return render(request, "site/anticorruption.html", {"documents": docs})

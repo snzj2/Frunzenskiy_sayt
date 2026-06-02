@@ -1143,6 +1143,9 @@ class Command(BaseCommand):
         src_dir = Path(settings.BASE_DIR) / "static" / "frunz" / "club_logos"
         media_dir = Path(settings.MEDIA_ROOT) / "clubs" / "logos"
         media_dir.mkdir(parents=True, exist_ok=True)
+        detail_src_dir = Path(settings.BASE_DIR) / "static" / "frunz" / "studio_photos"
+        detail_media_dir = Path(settings.MEDIA_ROOT) / "clubs" / "details"
+        detail_media_dir.mkdir(parents=True, exist_ok=True)
 
         created_count = 0
         updated_count = 0
@@ -1172,6 +1175,17 @@ class Command(BaseCommand):
                     self.stdout.write(self.style.WARNING(f"Логотип не найден: {logo_src}"))
                     logo_field = ""
 
+            detail_field = ""
+            detail_name = PHOTO_BY_CLUB.get(data["slug"], "")
+            if detail_name:
+                detail_src = detail_src_dir / detail_name
+                detail_field = f"clubs/details/{detail_name}"
+                if detail_src.exists():
+                    copy2(detail_src, detail_media_dir / detail_name)
+                else:
+                    self.stdout.write(self.style.WARNING(f"Фото клуба не найдено: {detail_src}"))
+                    detail_field = ""
+
             club_defaults = {
                 "title": data["title"],
                 "short_description": data["short"],
@@ -1190,6 +1204,8 @@ class Command(BaseCommand):
             }
             if logo_field:
                 club_defaults["preview_image"] = logo_field
+            if detail_field:
+                club_defaults["detail_image"] = detail_field
 
             club, created = Club.objects.update_or_create(slug=data["slug"], defaults=club_defaults)
             clubs_by_slug[data["slug"]] = club

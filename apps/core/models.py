@@ -154,6 +154,42 @@ class DobroCenterAction(TimeStampedModel):
         return self.title
 
 
+class AboutPageSettings(TimeStampedModel):
+    partners_title = models.CharField("Заголовок блока партнёров", max_length=255, default="Партнёры")
+    partners_text = models.TextField(
+        "Текст о партнёрах",
+        blank=True,
+        default="Администрации района, школы и колледжи, молодёжные общественные объединения, городские культурные площадки.",
+    )
+    is_active = models.BooleanField("Использовать на сайте", default=True)
+
+    class Meta:
+        verbose_name = "Настройки страницы «О центре»"
+        verbose_name_plural = "Настройки страницы «О центре»"
+
+    def __str__(self) -> str:
+        return "Страница «О центре»"
+
+
+class LeadershipMember(TimeStampedModel):
+    full_name = models.CharField("ФИО", max_length=255)
+    position = models.CharField("Должность", max_length=255)
+    photo = models.ImageField("Фото", upload_to="about/leadership/%Y/%m/", blank=True, null=True)
+    phone = models.CharField("Телефон", max_length=50, blank=True)
+    email = models.EmailField("Email", blank=True)
+    order = models.PositiveSmallIntegerField("Порядок вывода", default=100)
+    is_active = models.BooleanField("Показывать на сайте", default=True)
+
+    class Meta:
+        ordering = ["order", "full_name"]
+        verbose_name = "Руководитель"
+        verbose_name_plural = "Руководство"
+        indexes = [models.Index(fields=["is_active", "order"])]
+
+    def __str__(self) -> str:
+        return self.full_name
+
+
 class DocumentCategory(TimeStampedModel):
     title = models.CharField("Название", max_length=255, unique=True)
     slug = models.SlugField("URL-адрес", max_length=255, unique=True, blank=True, allow_unicode=True)

@@ -12,7 +12,7 @@
       <a class="btn btn-ghost" href="{% url 'pages:contacts' %}">Стать волонтёром</a>
     </div>
   </div>
-  <div class="hero-photo" role="img" aria-label="Фото волонтёрской акции">
+  <div class="hero-photo{% if page and page.hero_image %} hero-photo--image{% endif %}" role="img" aria-label="Фото волонтёрской акции">
     {% if page and page.hero_image %}<img src="{{ page.hero_image.url }}" alt="{{ page.title }}">{% else %}Фото-заглушка: добавьте фото через админку Доброцентра{% endif %}
   </div>
 </section>

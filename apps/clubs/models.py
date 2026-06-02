@@ -21,6 +21,7 @@ class Club(TimeStampedModel):
     short_description = models.TextField("Краткое описание", max_length=500, blank=True)
     description = models.TextField("Описание")
     preview_image = models.ImageField("Превью", upload_to="clubs/previews/%Y/%m/", blank=True, null=True)
+    detail_image = models.ImageField("Фото для страницы клуба", upload_to="clubs/details/%Y/%m/", blank=True, null=True)
     location = models.ForeignKey(
         "core.Location",
         verbose_name="Площадка",

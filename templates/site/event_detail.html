@@ -4,7 +4,7 @@
 <p class="breadcrumbs"><a href="{% url 'pages:home' %}">Главная</a> / <a href="{% url 'pages:events_list' %}">Мероприятия</a> / {{ event.title }}</p>
 <section class="hero">
   <div><span class="badge">{{ event.get_format_display }}{% if event.direction %} · {{ event.direction.title }}{% endif %}</span><h1>{{ event.title }}</h1><p>{{ event.short_description|default:event.description|truncatechars:220 }}</p></div>
-  <div class="hero-photo" role="img" aria-label="{{ event.title }}">{% if event.preview_image %}<img src="{{ event.preview_image.url }}" alt="{{ event.title }}">{% else %}Фото-заглушка: {{ event.title }}{% endif %}</div>
+  <div class="hero-photo{% if event.preview_image %} hero-photo--image{% endif %}" role="img" aria-label="{{ event.title }}">{% if event.preview_image %}<img src="{{ event.preview_image.url }}" alt="{{ event.title }}">{% else %}Фото-заглушка: {{ event.title }}{% endif %}</div>
 </section>
 <section class="detail-grid">
   <article class="section"><h2>Описание мероприятия</h2><p class="content-text">{{ event.description }}</p></article>

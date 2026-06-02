@@ -4,8 +4,75 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="3e849542-4143-4ea3-a978-140421ea4770" name="Changes" comment="почти конец">
+    <list default="true" id="7f18d07c-914c-409d-a6ef-22bf00d89f07" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/README_3_NEWS_PATCH.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/README_OFFICIAL_STUDIOS_AND_DOCS.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/apps/clubs/migrations/0008_merge_20260529_1709.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/apps/clubs/migrations/0009_club_detail_image.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/apps/core/management/commands/seed_dobrocenter_actions.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/apps/core/management/commands/seed_frunz_documents.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/apps/core/management/commands/seed_info_events.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/apps/core/management/commands/seed_three_news.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/apps/core/migrations/0004_aboutpagesettings_leadershipmember_and_more.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/apps/core/migrations/0005_seed_about_page_content.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/apps/core/seed_assets/dobrocenter_actions/blago_tvori_timurovcy.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/apps/core/seed_assets/dobrocenter_actions/blago_tvori_zabota_o_drugih.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/apps/core/seed_assets/documents/plan_raboty_pmdc_frunzenskiy_po_protivodeystviyu_korruptsii.pdf" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/apps/core/seed_assets/documents/prikaz_10_o_ot_16_02_2022_o_vnesenii_izmeneniy_v_plan_po_protivodeystviyu.pdf" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/apps/core/seed_assets/documents/svedeniya_o_rabote_pmdc_frunzenskiy_na_27_12_2024.pdf" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/apps/core/seed_assets/documents/svedeniya_o_rabote_pmdc_frunzenskiy_na_30_01_2025.pdf" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/apps/core/seed_assets/events/anti_fraud_hang_up_phone.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/apps/core/seed_assets/events/anti_fraud_phone_screen.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/apps/core/seed_assets/events/max_youth_center_frunzenskiy.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/apps/core/seed_assets/news_images/01_contract_preview.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/apps/core/seed_assets/news_images/02_put_pobedy_preview.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/apps/core/seed_assets/news_images/03_beglov_gallery_1.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/apps/core/seed_assets/news_images/03_beglov_gallery_2.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/apps/core/seed_assets/news_images/03_beglov_preview_gallery_0.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/apps/core/seed_assets/studii_dlya_zapolneniya_admin.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/apps/core/seed_assets/studios_official_2025.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/templates/site/static/frunz/style.css" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/templates/site/studios_list.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/api/views.py" beforeDir="false" afterPath="$PROJECT_DIR$/apps/api/views.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/applications/admin.py" beforeDir="false" afterPath="$PROJECT_DIR$/apps/applications/admin.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/applications/migrations/0002_application_studio.py" beforeDir="false" afterPath="$PROJECT_DIR$/apps/applications/migrations/0002_application_studio.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/applications/models.py" beforeDir="false" afterPath="$PROJECT_DIR$/apps/applications/models.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/clubs/admin.py" beforeDir="false" afterPath="$PROJECT_DIR$/apps/clubs/admin.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/clubs/migrations/0007_studio_social_url.py" beforeDir="false" afterPath="$PROJECT_DIR$/apps/clubs/migrations/0007_studio_social_url.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/clubs/models.py" beforeDir="false" afterPath="$PROJECT_DIR$/apps/clubs/models.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/core/admin.py" beforeDir="false" afterPath="$PROJECT_DIR$/apps/core/admin.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/core/management/commands/seed_frunz_all.py" beforeDir="false" afterPath="$PROJECT_DIR$/apps/core/management/commands/seed_frunz_all.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/core/management/commands/seed_frunz_clubs.py" beforeDir="false" afterPath="$PROJECT_DIR$/apps/core/management/commands/seed_frunz_clubs.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/core/management/commands/seed_frunz_studios.py" beforeDir="false" afterPath="$PROJECT_DIR$/apps/core/management/commands/seed_frunz_studios.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/core/models.py" beforeDir="false" afterPath="$PROJECT_DIR$/apps/core/models.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/pages/urls.py" beforeDir="false" afterPath="$PROJECT_DIR$/apps/pages/urls.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/pages/views.py" beforeDir="false" afterPath="$PROJECT_DIR$/apps/pages/views.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/db.sqlite3" beforeDir="false" afterPath="$PROJECT_DIR$/db.sqlite3" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/media/clubs/previews/2026/04/¥¬αá¡_ºáúαπº¬¿.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/media/documents/2026/04/frunz_admin_panel_frontend_connected.zip" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/media/events/previews/2026/04/d6f7ebb5-ba5c-41c5-81ff-994b3946ddb7_1_1.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/media/events/previews/2026/04/ï«ú«Γ¿»_¿úαδ.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/media/homepage/banners/ï«ú«Γ¿»_¿úαδ.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/media/news/gallery/2026/04/9c39c22b2a0ff32e8c6904b3e18f7fcb.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/static/frunz/style.css" beforeDir="false" afterPath="$PROJECT_DIR$/static/frunz/style.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/style.css" beforeDir="false" afterPath="$PROJECT_DIR$/style.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/templates/site/about.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/site/about.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/templates/site/anticorruption.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/site/anticorruption.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/templates/site/base.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/site/base.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/templates/site/club_detail.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/site/club_detail.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/templates/site/clubs_list.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/site/clubs_list.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/templates/site/contacts.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/site/contacts.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/templates/site/dobrocenter.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/site/dobrocenter.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/templates/site/documents.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/site/documents.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/templates/site/event_detail.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/site/event_detail.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/templates/site/events_list.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/site/events_list.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/templates/site/home.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/site/home.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/templates/site/news_detail.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/site/news_detail.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/templates/site/news_list.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/site/news_list.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/templates/site/simple_page.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/site/simple_page.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/templates/site/studio_detail.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/site/studio_detail.html" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -15,89 +82,89 @@
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
-  <component name="GitHubPullRequestSearchHistory"><![CDATA[{
-  "lastFilter": {
-    "state": "OPEN",
-    "assignee": "Rusel1983876456370"
+  <component name="GitHubPullRequestSearchHistory">{
+  &quot;lastFilter&quot;: {
+    &quot;state&quot;: &quot;OPEN&quot;,
+    &quot;assignee&quot;: &quot;snzj2&quot;
   }
-}]]></component>
-  <component name="GithubPullRequestsUISettings"><![CDATA[{
-  "selectedUrlAndAccountId": {
-    "url": "https://github.com/snzj2/backendfrunz.git",
-    "accountId": "4517b7bc-7cd2-4c30-9b7f-216518530e26"
-  }
-}]]></component>
-  <component name="ProjectColorInfo">{
-  &quot;associatedIndex&quot;: 4
 }</component>
-  <component name="ProjectId" id="3EOPZtHI7evZaW3GHWiCG1WYPn9" />
+  <component name="GithubPullRequestsUISettings">{
+  &quot;selectedUrlAndAccountId&quot;: {
+    &quot;url&quot;: &quot;https://github.com/snzj2/Frunzenskiy_sayt&quot;,
+    &quot;accountId&quot;: &quot;4d358710-c92b-418c-ad9a-52173de4a081&quot;
+  }
+}</component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 1
+}</component>
+  <component name="ProjectId" id="3CtcOWVxoldREhT9mryKZYNRdYd" />
   <component name="ProjectViewState">
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "ModuleVcsDetector.initialDetectionPerformed": "true",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "git-widget-placeholder": "master",
-    "last_opened_file_path": "E:/ПИТОН/backendfrunz",
-    "settings.editor.selected.configurable": "com.intellij.pycharm.community.ide.impl.configuration.PythonContentEntriesConfigurable"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;Python.manage.executor&quot;: &quot;Run&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
+    &quot;last_opened_file_path&quot;: &quot;D:/program/Frunzenskiy_sayt1&quot;
   }
-}]]></component>
+}</component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
-      <recent name="E:\ПИТОН\backendfrunz" />
+      <recent name="D:\program\Frunzenskiy_sayt1" />
+      <recent name="D:\program\Frunzenskiy_sayt1\media\clubs\logos" />
+      <recent name="D:\program\backendfrunz" />
     </key>
+  </component>
+  <component name="RunManager">
+    <configuration name="manage" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
+      <module name="backendfrunz" />
+      <option name="ENV_FILES" value="" />
+      <option name="INTERPRETER_OPTIONS" value="" />
+      <option name="PARENT_ENVS" value="true" />
+      <envs>
+        <env name="PYTHONUNBUFFERED" value="1" />
+      </envs>
+      <option name="SDK_HOME" value="" />
+      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+      <option name="IS_MODULE_SDK" value="true" />
+      <option name="ADD_CONTENT_ROOTS" value="true" />
+      <option name="ADD_SOURCE_ROOTS" value="true" />
+      <option name="RUN_TOOL" value="" />
+      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/manage.py" />
+      <option name="PARAMETERS" value="" />
+      <option name="SHOW_COMMAND_LINE" value="false" />
+      <option name="EMULATE_TERMINAL" value="false" />
+      <option name="MODULE_MODE" value="false" />
+      <option name="REDIRECT_INPUT" value="false" />
+      <option name="INPUT_FILE" value="" />
+      <method v="2" />
+    </configuration>
+    <recent_temporary>
+      <list>
+        <item itemvalue="Python.manage" />
+      </list>
+    </recent_temporary>
   </component>
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
-        <option value="bundled-python-sdk-02acdf704d18-cbfc7b97e6b2-com.jetbrains.pycharm.community.sharedIndexes.bundled-PC-252.28539.27" />
+        <option value="bundled-python-sdk-2653e85de345-6d6dccd035ac-com.jetbrains.pycharm.pro.sharedIndexes.bundled-PY-253.31033.139" />
       </set>
     </attachedChunks>
   </component>
   <component name="TaskManager">
     <task active="true" id="Default" summary="Default task">
-      <changelist id="3e849542-4143-4ea3-a978-140421ea4770" name="Changes" comment="" />
-      <created>1780046701653</created>
+      <changelist id="7f18d07c-914c-409d-a6ef-22bf00d89f07" name="Changes" comment="" />
+      <created>1777208275519</created>
       <option name="number" value="Default" />
       <option name="presentableId" value="Default" />
-      <updated>1780046701653</updated>
+      <updated>1777208275519</updated>
     </task>
-    <task id="LOCAL-00001" summary="почти конец">
-      <option name="closed" value="true" />
-      <created>1780057528173</created>
-      <option name="number" value="00001" />
-      <option name="presentableId" value="LOCAL-00001" />
-      <option name="project" value="LOCAL" />
-      <updated>1780057528173</updated>
-    </task>
-    <task id="LOCAL-00002" summary="почти конец">
-      <option name="closed" value="true" />
-      <created>1780057676842</created>
-      <option name="number" value="00002" />
-      <option name="presentableId" value="LOCAL-00002" />
-      <option name="project" value="LOCAL" />
-      <updated>1780057676842</updated>
-    </task>
-    <option name="localTasksCounter" value="3" />
     <servers />
-  </component>
-  <component name="Vcs.Log.Tabs.Properties">
-    <option name="TAB_STATES">
-      <map>
-        <entry key="MAIN">
-          <value>
-            <State />
-          </value>
-        </entry>
-      </map>
-    </option>
-  </component>
-  <component name="VcsManagerConfiguration">
-    <MESSAGE value="почти конец" />
-    <option name="LAST_COMMIT_MESSAGE" value="почти конец" />
   </component>
 </project>

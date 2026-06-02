@@ -8,7 +8,67 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'frunz/style.css' %}" />
+  <link rel="stylesheet" href="{% static 'frunz/style.css' %}?v=photo-bg-fix-buttons-3" />
+  <style id="photo-background-hard-fix">
+    /* Жёстко убираем подложки у всех блоков, где показываются фотографии/PNG. */
+    .hero-photo,
+    .hero-photo:has(img),
+    .card-media:has(img),
+    .studio-card-image:has(img),
+    .club-logo-hero,
+    .club-detail-hero,
+    .leadership-card-photo {
+      background: transparent !important;
+      background-color: transparent !important;
+      box-shadow: none !important;
+    }
+
+    .hero-photo:has(img),
+    .card-media:has(img),
+    .studio-card-image:has(img) {
+      border-color: transparent !important;
+    }
+
+    .hero-photo::before,
+    .hero-photo::after,
+    .hero-photo:has(img)::before,
+    .hero-photo:has(img)::after,
+    .card-media:has(img)::before,
+    .card-media:has(img)::after,
+    .studio-card-image:has(img)::before,
+    .studio-card-image:has(img)::after {
+      content: none !important;
+      display: none !important;
+      background: none !important;
+    }
+
+    .hero-photo img,
+    img.card-media,
+    .card-media img,
+    .studio-card-image img,
+    .club-logo-hero,
+    .club-detail-hero,
+    .leadership-card-photo {
+      background: transparent !important;
+      background-color: transparent !important;
+      box-shadow: none !important;
+    }
+
+
+    /* Возвращаем белый фон кнопкам: фикс фото не должен их затрагивать. */
+    body:not(.accessible) .btn-primary {
+      background: #fff !important;
+      background-color: #fff !important;
+      color: #3d2b75 !important;
+    }
+
+    body:not(.accessible) .btn-ghost {
+      background: rgba(255,255,255,.14) !important;
+      background-color: rgba(255,255,255,.14) !important;
+      color: #fff !important;
+      border-color: rgba(255,255,255,.35) !important;
+    }
+  </style>
   {% block extra_head %}{% endblock %}
 </head>
 <body>

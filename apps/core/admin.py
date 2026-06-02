@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Direction, DobroCenterAction, DobroCenterPage, Document, DocumentCategory, HomepageSettings, Location
+from .models import AboutPageSettings, Direction, DobroCenterAction, DobroCenterPage, Document, DocumentCategory, HomepageSettings, LeadershipMember, Location
 
 
 @admin.register(Direction)
@@ -69,6 +69,34 @@ class DobroCenterActionAdmin(admin.ModelAdmin):
         ("Дата и место", {"fields": ("action_datetime", "schedule_text", "location")}),
         ("Публикация", {"fields": ("status", "is_highlighted", "order", "external_url")}),
         ("Контакты", {"fields": ("contact_person", "phone", "email")}),
+        ("Служебное", {"fields": ("created_at", "updated_at"), "classes": ("collapse",)}),
+    )
+
+
+@admin.register(AboutPageSettings)
+class AboutPageSettingsAdmin(admin.ModelAdmin):
+    list_display = ("partners_title", "is_active", "updated_at")
+    list_editable = ("is_active",)
+    list_filter = ("is_active",)
+    search_fields = ("partners_title", "partners_text")
+    readonly_fields = ("created_at", "updated_at")
+    fieldsets = (
+        ("Партнёры", {"fields": ("partners_title", "partners_text", "is_active")}),
+        ("Служебное", {"fields": ("created_at", "updated_at"), "classes": ("collapse",)}),
+    )
+
+
+@admin.register(LeadershipMember)
+class LeadershipMemberAdmin(admin.ModelAdmin):
+    list_display = ("full_name", "position", "phone", "email", "is_active", "order", "updated_at")
+    list_editable = ("is_active", "order")
+    list_filter = ("is_active",)
+    search_fields = ("full_name", "position", "phone", "email")
+    readonly_fields = ("created_at", "updated_at")
+    fieldsets = (
+        ("Основное", {"fields": ("full_name", "position", "photo")}),
+        ("Контакты", {"fields": ("phone", "email")}),
+        ("Публикация", {"fields": ("is_active", "order")}),
         ("Служебное", {"fields": ("created_at", "updated_at"), "classes": ("collapse",)}),
     )
 
