@@ -13,7 +13,7 @@
   <div class="cards" data-list-root>
     {% for club in page_obj %}
       <article class="card" data-item data-format="{{ club.format }} {{ club.get_format_display|lower }}" data-location="{% if club.location %}{{ club.location.title|lower }}{% endif %}" data-map-url="{% if club.location %}{{ club.location.map_url }}{% endif %}" data-search="{{ club.title|escape }} {{ club.short_description|escape }} {{ club.description|escape }} {{ club.leader_name|escape }} {{ club.social_url|escape }}">
-        {% include "site/includes/card_image.html" with image=club.detail_image|default:club.preview_image alt=club.title fallback=club.title %}
+        {% include "site/includes/card_image.html" with image=club.preview_image alt=club.title fallback=club.title %}
         <h3>{{ club.title }}</h3>
         <p class="meta">{% if club.location %}{{ club.location.address }}{% else %}Адрес уточняется{% endif %}</p>
         <p>{{ club.short_description|default:club.description|truncatechars:150 }}</p>
