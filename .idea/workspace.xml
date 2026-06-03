@@ -4,9 +4,10 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="7f18d07c-914c-409d-a6ef-22bf00d89f07" name="Changes" comment="Proverka photo2">
-      <change beforePath="$PROJECT_DIR$/config/settings.py" beforeDir="false" afterPath="$PROJECT_DIR$/config/settings.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/config/urls.py" beforeDir="false" afterPath="$PROJECT_DIR$/config/urls.py" afterDir="false" />
+    <list default="true" id="7f18d07c-914c-409d-a6ef-22bf00d89f07" name="Changes" comment="Fix media images on Render1">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/core/management/commands/fix_media_for_render.py" beforeDir="false" afterPath="$PROJECT_DIR$/apps/core/management/commands/fix_media_for_render.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/templates/site/clubs_list.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/site/clubs_list.html" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -124,7 +125,23 @@
       <option name="project" value="LOCAL" />
       <updated>1780489109603</updated>
     </task>
-    <option name="localTasksCounter" value="4" />
+    <task id="LOCAL-00004" summary="Fix media images on Render">
+      <option name="closed" value="true" />
+      <created>1780489830446</created>
+      <option name="number" value="00004" />
+      <option name="presentableId" value="LOCAL-00004" />
+      <option name="project" value="LOCAL" />
+      <updated>1780489830446</updated>
+    </task>
+    <task id="LOCAL-00005" summary="Fix media images on Render1">
+      <option name="closed" value="true" />
+      <created>1780490191482</created>
+      <option name="number" value="00005" />
+      <option name="presentableId" value="LOCAL-00005" />
+      <option name="project" value="LOCAL" />
+      <updated>1780490191482</updated>
+    </task>
+    <option name="localTasksCounter" value="6" />
     <servers />
   </component>
   <component name="Vcs.Log.Tabs.Properties">
@@ -142,6 +159,8 @@
     <MESSAGE value="last" />
     <MESSAGE value="Proverka photo" />
     <MESSAGE value="Proverka photo2" />
-    <option name="LAST_COMMIT_MESSAGE" value="Proverka photo2" />
+    <MESSAGE value="Fix media images on Render" />
+    <MESSAGE value="Fix media images on Render1" />
+    <option name="LAST_COMMIT_MESSAGE" value="Fix media images on Render1" />
   </component>
 </project>
