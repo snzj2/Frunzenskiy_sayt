@@ -315,7 +315,7 @@ function initInterestsWheel() {
   spinBtn.addEventListener('click', () => {
     const index = Math.floor(Math.random() * sectors.length);
     const segment = 360 / sectors.length;
-    const centerOffset = index * segment + segment / 2;
+    const centerOffset = index * segment;
     const spins = 5 + Math.floor(Math.random() * 3);
     currentRotation += spins * 360 + (360 - centerOffset);
 

@@ -44,11 +44,18 @@ def news_list(request):
 def event_list(request):
     queryset = Event.objects.filter(status=Event.Status.PUBLISHED).select_related("direction", "location")
     date_from = request.GET.get("date_from")
+    date_to = request.GET.get("date_to")
     direction = request.GET.get("direction")
+
+    # Фильтр по датам учитывает не только дату старта, но и многодневные мероприятия.
+    # Поэтому событие, которое началось раньше, но ещё идёт, не пропадёт из календаря/API.
     if date_from:
-        queryset = queryset.filter(start_datetime__date__gte=date_from)
+        queryset = queryset.filter(Q(start_datetime__date__gte=date_from) | Q(end_datetime__date__gte=date_from))
+    if date_to:
+        queryset = queryset.filter(start_datetime__date__lte=date_to)
     if direction:
         queryset = queryset.filter(direction__slug=direction)
+
     data = [
         {
             "id": item.id,
@@ -57,7 +64,10 @@ def event_list(request):
             "short_description": item.short_description,
             "start_datetime": item.start_datetime.isoformat(),
             "end_datetime": item.end_datetime.isoformat() if item.end_datetime else None,
+            "start_date": item.start_datetime.date().isoformat(),
+            "end_date": item.end_datetime.date().isoformat() if item.end_datetime else item.start_datetime.date().isoformat(),
             "format": item.format,
+            "format_display": item.get_format_display(),
             "direction": item.direction.title if item.direction else None,
             "location": item.location.title if item.location else None,
             "address": item.location.address if item.location else None,
@@ -65,8 +75,9 @@ def event_list(request):
             "age_max": item.age_max,
             "registration_available": item.is_registration_available,
             "preview_image": _absolute_media_url(request, item.preview_image),
+            "detail_url": item.get_absolute_url(),
         }
-        for item in queryset.order_by("start_datetime")[:100]
+        for item in queryset.order_by("start_datetime", "title")[:500]
     ]
     return JsonResponse({"now": timezone.now().isoformat(), "results": data})
 

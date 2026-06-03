@@ -256,6 +256,227 @@ function initClubMapCards() {
 
 initClubMapCards();
 
+// Интерактивный календарь на главной
+function initEventCalendar() {
+  const calendars = [...document.querySelectorAll('[data-event-calendar]')];
+  if (!calendars.length) return;
+
+  const monthNames = [
+    'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
+    'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'
+  ];
+
+  const normalizeDate = (date) => {
+    const copy = new Date(date);
+    copy.setHours(0, 0, 0, 0);
+    return copy;
+  };
+
+  const toDateKey = (date) => {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, '0');
+    const d = String(date.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  };
+
+  const fromDateKey = (key) => {
+    const [year, month, day] = String(key || '').split('-').map(Number);
+    if (!year || !month || !day) return null;
+    return normalizeDate(new Date(year, month - 1, day));
+  };
+
+  const escapeHtml = (value) => String(value || '').replace(/[&<>'"]/g, (char) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    "'": '&#39;',
+    '"': '&quot;'
+  }[char]));
+
+  const formatDate = (date) => date.toLocaleDateString('ru-RU', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric'
+  });
+
+  const formatShortDate = (date) => date.toLocaleDateString('ru-RU', {
+    day: 'numeric',
+    month: 'short'
+  });
+
+  calendars.forEach((root) => {
+    const grid = root.querySelector('[data-calendar-grid]');
+    const monthNode = root.querySelector('[data-calendar-month]');
+    const selectedNode = root.querySelector('[data-calendar-selected]');
+    const eventsNode = root.querySelector('[data-calendar-events]');
+    const prevBtn = root.querySelector('[data-calendar-prev]');
+    const nextBtn = root.querySelector('[data-calendar-next]');
+    const todayBtn = root.querySelector('[data-calendar-today]');
+    if (!grid || !monthNode || !selectedNode || !eventsNode || !prevBtn || !nextBtn || !todayBtn) return;
+
+    const events = [...root.querySelectorAll('[data-calendar-event]')]
+      .map((node) => {
+        const startDate = fromDateKey(node.dataset.date);
+        let endDate = fromDateKey(node.dataset.endDate) || startDate;
+        if (!startDate) return null;
+        if (!endDate || endDate < startDate) endDate = startDate;
+
+        return {
+          date: node.dataset.date,
+          endDate: node.dataset.endDate || node.dataset.date,
+          startDate,
+          endDate,
+          time: node.dataset.time,
+          title: node.dataset.title,
+          url: node.dataset.url,
+          format: node.dataset.format,
+          location: node.dataset.location
+        };
+      })
+      .filter((event) => event && event.date && event.title)
+      .sort((a, b) => a.startDate - b.startDate || String(a.title).localeCompare(String(b.title), 'ru'));
+
+    const eventsByDate = new Map();
+    events.forEach((event) => {
+      const cursor = normalizeDate(event.startDate);
+      const endDate = normalizeDate(event.endDate);
+      let guard = 0;
+
+      while (cursor <= endDate && guard < 370) {
+        const key = toDateKey(cursor);
+        if (!eventsByDate.has(key)) eventsByDate.set(key, []);
+        eventsByDate.get(key).push(event);
+        cursor.setDate(cursor.getDate() + 1);
+        guard += 1;
+      }
+    });
+
+    eventsByDate.forEach((items) => {
+      items.sort((a, b) => String(a.time || '').localeCompare(String(b.time || '')) || String(a.title).localeCompare(String(b.title), 'ru'));
+    });
+
+    const today = normalizeDate(new Date());
+    const todayKey = toDateKey(today);
+    const relevantEvent = events
+      .filter((event) => event.endDate >= today)
+      .sort((a, b) => {
+        const aDate = a.startDate <= today && a.endDate >= today ? today : a.startDate;
+        const bDate = b.startDate <= today && b.endDate >= today ? today : b.startDate;
+        return aDate - bDate;
+      })[0];
+
+    const initialDate = relevantEvent
+      ? (relevantEvent.startDate <= today && relevantEvent.endDate >= today ? today : relevantEvent.startDate)
+      : today;
+
+    let viewDate = initialDate;
+    let selectedDate = initialDate;
+
+    function firstEventInMonth(date) {
+      const dates = [...eventsByDate.keys()]
+        .map(fromDateKey)
+        .filter((eventDate) => eventDate && eventDate.getFullYear() === date.getFullYear() && eventDate.getMonth() === date.getMonth())
+        .sort((a, b) => a - b);
+      return dates[0] || null;
+    }
+
+    function renderEvents(date) {
+      const key = toDateKey(date);
+      const dayEvents = eventsByDate.get(key) || [];
+      selectedNode.textContent = formatDate(date);
+
+      if (!events.length) {
+        eventsNode.innerHTML = '<div class="calendar-empty">Пока нет опубликованных мероприятий. Добавь мероприятие в админке и поставь статус «Опубликовано».</div>';
+        return;
+      }
+
+      if (!dayEvents.length) {
+        eventsNode.innerHTML = '<div class="calendar-empty">На эту дату мероприятий пока нет. Выбери подсвеченный день или открой всю афишу.</div>';
+        return;
+      }
+
+      eventsNode.innerHTML = dayEvents.map((event) => {
+        const isRange = toDateKey(event.startDate) !== toDateKey(event.endDate);
+        const range = isRange ? `${formatShortDate(event.startDate)} — ${formatShortDate(event.endDate)}` : '';
+        const meta = [event.location, event.format, range].filter(Boolean).map(escapeHtml).join(' · ');
+        const href = escapeHtml(event.url || '#');
+        const timeLabel = isRange && key !== toDateKey(event.startDate) ? 'Идёт' : (event.time || 'Время уточняется');
+
+        return `
+          <article class="calendar-event-card">
+            <span class="calendar-event-time">${escapeHtml(timeLabel)}</span>
+            <h3><a href="${href}">${escapeHtml(event.title)}</a></h3>
+            ${meta ? `<p>${meta}</p>` : ''}
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderCalendar() {
+      const year = viewDate.getFullYear();
+      const month = viewDate.getMonth();
+      const firstDay = new Date(year, month, 1);
+      const startOffset = (firstDay.getDay() + 6) % 7;
+
+      monthNode.textContent = `${monthNames[month]} ${year}`;
+      grid.innerHTML = '';
+
+      for (let index = 0; index < 42; index += 1) {
+        const cellDate = normalizeDate(new Date(year, month, index - startOffset + 1));
+        const key = toDateKey(cellDate);
+        const dayEvents = eventsByDate.get(key) || [];
+        const button = document.createElement('button');
+        const isCurrentMonth = cellDate.getMonth() === month;
+        const isSelected = key === toDateKey(selectedDate);
+
+        button.type = 'button';
+        button.className = 'calendar-day';
+        button.dataset.date = key;
+        button.innerHTML = `<span class="calendar-day-number">${cellDate.getDate()}</span>${dayEvents.length ? '<span class="calendar-event-dot" aria-hidden="true"></span>' : ''}`;
+        button.setAttribute('aria-label', `${formatDate(cellDate)}${dayEvents.length ? `, мероприятий: ${dayEvents.length}` : ', мероприятий нет'}`);
+
+        if (!isCurrentMonth) button.classList.add('is-muted');
+        if (key === todayKey) button.classList.add('is-today');
+        if (dayEvents.length) button.classList.add('is-event');
+        if (isSelected) button.classList.add('is-selected');
+
+        button.addEventListener('click', () => {
+          selectedDate = cellDate;
+          if (cellDate.getMonth() !== viewDate.getMonth() || cellDate.getFullYear() !== viewDate.getFullYear()) {
+            viewDate = new Date(cellDate.getFullYear(), cellDate.getMonth(), 1);
+          }
+          renderCalendar();
+          renderEvents(selectedDate);
+        });
+
+        grid.append(button);
+      }
+    }
+
+    function setMonth(delta) {
+      const nextMonth = new Date(viewDate.getFullYear(), viewDate.getMonth() + delta, 1);
+      viewDate = nextMonth;
+      selectedDate = firstEventInMonth(nextMonth) || normalizeDate(nextMonth);
+      renderCalendar();
+      renderEvents(selectedDate);
+    }
+
+    prevBtn.addEventListener('click', () => setMonth(-1));
+    nextBtn.addEventListener('click', () => setMonth(1));
+    todayBtn.addEventListener('click', () => {
+      viewDate = today;
+      selectedDate = today;
+      renderCalendar();
+      renderEvents(selectedDate);
+    });
+
+    renderCalendar();
+    renderEvents(selectedDate);
+  });
+}
+
+initEventCalendar();
+
 // Колесо интересов на главной
 function initInterestsWheel() {
   const wheelRoot = document.querySelector('[data-interests-wheel]');
@@ -315,7 +536,7 @@ function initInterestsWheel() {
   spinBtn.addEventListener('click', () => {
     const index = Math.floor(Math.random() * sectors.length);
     const segment = 360 / sectors.length;
-    const centerOffset = index * segment + segment / 2;
+    const centerOffset = index * segment;
     const spins = 5 + Math.floor(Math.random() * 3);
     currentRotation += spins * 360 + (360 - centerOffset);
 

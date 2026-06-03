@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'frunz/style.css' %}?v=photo-bg-fix-buttons-3" />
+  <link rel="stylesheet" href="{% static 'frunz/style.css' %}?v=admin-icon-only-1" />
   <style id="photo-background-hard-fix">
     /* Жёстко убираем подложки у всех блоков, где показываются фотографии/PNG. */
     .hero-photo,
@@ -102,7 +102,7 @@
           <img src="{% static 'frunz/assets/icons/search.svg' %}" alt="" aria-hidden="true">
         </a>
         <button class="access-btn access-icon-btn" type="button" data-accessibility-toggle aria-pressed="false" aria-label="Версия для слабовидящих"><img src="{% static 'frunz/assets/icons/glasses.svg' %}" alt="" aria-hidden="true"></button>
-        <a class="icon-btn" href="{% url 'admin:index' %}" aria-label="Админ-панель">
+        <a class="icon-btn admin-icon-btn" href="{% url 'admin:index' %}" aria-label="Войти в админ-панель" title="Войти в админ-панель">
           <img src="{% static 'frunz/assets/icons/user.svg' %}" alt="" aria-hidden="true">
         </a>
       </div>
@@ -125,7 +125,6 @@
           <h3>ПМДЦ «Фрунзенский»</h3>
           <p>Современный молодёжный центр Фрунзенского района: досуг, спорт, творчество, социальные инициативы и волонтёрство.</p>
           <p>© 2026 Подростково-молодёжный центр Фрунзенского района Санкт-Петербурга.</p>
-          <p><a class="admin-entry" href="{% url 'admin:index' %}">Войти в админ-панель</a></p>
         </section>
         <section>
           <h2>Контакты</h2>
@@ -151,7 +150,7 @@
     </div>
   </main>
 
-  <script src="{% static 'frunz/script.js' %}?v=studios-admin-20260518"></script>
+  <script src="{% static 'frunz/script.js' %}?v=admin-icon-only-1"></script>
   {% block extra_js %}{% endblock %}
 </body>
 </html>

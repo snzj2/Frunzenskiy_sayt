@@ -22,6 +22,21 @@ def _published_events():
     return Event.objects.filter(status=Event.Status.PUBLISHED).select_related("direction", "location")
 
 
+def _current_or_upcoming_events():
+    """Мероприятия, которые ещё актуальны: будущие или уже начались, но не закончились."""
+    now = timezone.now()
+    return _published_events().filter(Q(start_datetime__gte=now) | Q(end_datetime__gte=now)).order_by("start_datetime")
+
+
+def _calendar_events(limit=500):
+    """Данные для календаря на главной.
+
+    Берём опубликованные мероприятия не только по дате старта: JS ниже умеет показывать
+    многодневные события на каждом дне между началом и окончанием.
+    """
+    return _published_events().order_by("start_datetime", "title")[:limit]
+
+
 def _active_clubs():
     return Club.objects.exclude(status=Club.Status.ARCHIVED).select_related("location")
 
@@ -40,11 +55,13 @@ def home(request):
     news_count = settings.show_latest_news_count if settings else 3
     events_count = settings.show_nearest_events_count if settings else 3
     clubs_count = settings.show_clubs_count if settings else 6
+    current_events = _current_or_upcoming_events()
 
     context = {
         "home_settings": settings,
         "main_news": _published_news().filter(is_main=True)[:news_count] or _published_news()[:news_count],
-        "main_events": _published_events().filter(start_datetime__gte=timezone.now()).order_by("start_datetime")[:events_count],
+        "main_events": current_events[:events_count],
+        "calendar_events": _calendar_events(),
         "main_clubs": _active_clubs().filter(is_main=True)[:clubs_count] or _active_clubs()[:clubs_count],
         "locations": Location.objects.filter(is_active=True).order_by("title"),
     }
