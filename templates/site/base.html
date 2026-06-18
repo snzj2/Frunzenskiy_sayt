@@ -1,0 +1,178 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}ПМДЦ «Фрунзенский»{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'frunz/style.css' %}?v=admin-icon-only-1" />
+  <style id="photo-background-hard-fix">
+    /* Жёстко убираем подложки у всех блоков, где показываются фотографии/PNG. */
+    .hero-photo,
+    .hero-photo:has(img),
+    .card-media:has(img),
+    .studio-card-image:has(img),
+    .club-logo-hero,
+    .club-detail-hero,
+    .leadership-card-photo {
+      background: transparent !important;
+      background-color: transparent !important;
+      box-shadow: none !important;
+    }
+
+    .hero-photo:has(img),
+    .card-media:has(img),
+    .studio-card-image:has(img) {
+      border-color: transparent !important;
+    }
+
+    .hero-photo::before,
+    .hero-photo::after,
+    .hero-photo:has(img)::before,
+    .hero-photo:has(img)::after,
+    .card-media:has(img)::before,
+    .card-media:has(img)::after,
+    .studio-card-image:has(img)::before,
+    .studio-card-image:has(img)::after {
+      content: none !important;
+      display: none !important;
+      background: none !important;
+    }
+
+    .hero-photo img,
+    img.card-media,
+    .card-media img,
+    .studio-card-image img,
+    .club-logo-hero,
+    .club-detail-hero,
+    .leadership-card-photo {
+      background: transparent !important;
+      background-color: transparent !important;
+      box-shadow: none !important;
+    }
+
+
+    /* Возвращаем белый фон кнопкам: фикс фото не должен их затрагивать. */
+    body:not(.accessible) .btn-primary {
+      background: #fff !important;
+      background-color: #fff !important;
+      color: #3d2b75 !important;
+    }
+
+    body:not(.accessible) .btn-ghost {
+      background: rgba(255,255,255,.14) !important;
+      background-color: rgba(255,255,255,.14) !important;
+      color: #fff !important;
+      border-color: rgba(255,255,255,.35) !important;
+    }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="{% url 'pages:home' %}" aria-label="На главную">
+        <span class="brand-mark brand-mark-letter" aria-hidden="true">Ф</span>
+        <div>
+          <p class="brand-title">ПМДЦ «Фрунзенский»</p>
+          <p class="brand-subtitle">Подростково-молодёжный центр Фрунзенского района Санкт-Петербурга</p>
+        </div>
+      </a>
+
+      <button class="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="main-nav">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="nav" id="main-nav" aria-label="Основная навигация">
+        <a class="{% if request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'pages:home' %}">Главная</a>
+        <a class="{% if request.resolver_match.url_name == 'about' %}active{% endif %}" href="{% url 'pages:about' %}">О центре</a>
+        <a class="{% if 'event' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'pages:events_list' %}">Мероприятия</a>
+        <a class="{% if 'news' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'pages:news_list' %}">Новости</a>
+        <a class="{% if 'club' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'pages:clubs_list' %}">Клубы и студии</a>
+        <a class="{% if request.resolver_match.url_name == 'documents' %}active{% endif %}" href="{% url 'pages:documents' %}">Документы</a>
+        <a class="{% if request.resolver_match.url_name == 'dobrocenter' %}active{% endif %}" href="{% url 'pages:dobrocenter' %}">Доброцентр</a>
+        <a class="{% if request.resolver_match.url_name == 'anticorruption' %}active{% endif %}" href="{% url 'pages:anticorruption' %}">Противодействие коррупции</a>
+      </nav>
+
+      <div class="header-actions">
+        <a class="icon-btn" href="{% url 'pages:news_list' %}" aria-label="Поиск">
+          <img src="{% static 'frunz/assets/icons/search.svg' %}" alt="" aria-hidden="true">
+        </a>
+        <button class="access-btn access-icon-btn" type="button" data-accessibility-toggle aria-pressed="false" aria-label="Версия для слабовидящих"><img src="{% static 'frunz/assets/icons/glasses.svg' %}" alt="" aria-hidden="true"></button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      {% if messages %}
+        <div class="alerts">
+          {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+      {% block content %}{% endblock %}
+
+      <footer class="footer">
+        <section>
+          <h3>ПМДЦ «Фрунзенский»</h3>
+          <p>Современный молодёжный центр Фрунзенского района: досуг, спорт, творчество, социальные инициативы и волонтёрство.</p>
+          <p>© 2026 Подростково-молодёжный центр Фрунзенского района Санкт-Петербурга.</p>
+        </section>
+        <section>
+          <h2>Контакты</h2>
+          <p>г. Санкт-Петербург, Фрунзенский район</p>
+          <p>+7 (812) 123-45-67</p>
+          <p>info@centerfrunze.ru</p>
+          <p>Пн–Пт: 10:00–19:00</p>
+        </section>
+        <section>
+          <h2>Обратная связь</h2>
+          <form class="form-grid" id="footerFeedbackForm" method="post" action="#">
+            {% csrf_token %}
+            <input class="form-field" type="text" name="full_name" placeholder="Ваше имя" required>
+            <input class="form-field" type="email" name="email" placeholder="Email">
+            <input class="form-field" type="text" name="phone" placeholder="Телефон">
+            <textarea class="form-field" name="comment" placeholder="Ваш вопрос" required></textarea>
+            <button class="btn btn-primary" type="submit">Отправить</button>
+            <p id="footerFormMessage" aria-live="polite" style="margin-top: 10px; font-weight: 500; grid-column: 1 / -1;"></p>
+          </form>
+        </section>
+      </footer>
+    </div>
+  </main>
+
+  <script src="{% static 'frunz/script.js' %}?v=admin-icon-only-1"></script>
+  
+  <script>
+    document.addEventListener("DOMContentLoaded", function() {
+      const form = document.getElementById('footerFeedbackForm');
+      const messageBox = document.getElementById('footerFormMessage');
+
+      if (form) {
+        form.addEventListener('submit', function(e) {
+          e.preventDefault(); // Отключаем стандартную отправку
+          
+          // Выводим уведомление (цвет сделал зеленоватым для успеха)
+          messageBox.style.color = '#10b981'; 
+          messageBox.textContent = 'Спасибо! Наш представитель скоро позвонит вам или напишет на почту.';
+          
+          // Очищаем поля формы
+          form.reset();
+
+          // Прячем сообщение через 7 секунд
+          setTimeout(() => {
+            messageBox.textContent = '';
+          }, 7000);
+        });
+      }
+    });
+  </script>
+
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

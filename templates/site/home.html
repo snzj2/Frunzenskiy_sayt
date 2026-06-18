@@ -1,0 +1,222 @@
+{% extends "site/base.html" %}
+{% block title %}ПМК «Фрунзенский» — пространство возможностей{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <span class="badge">Молодёжь · развитие · творчество · спорт · волонтёрство</span>
+    <h1>{% if home_settings %}{{ home_settings.title }}{% else %}Современный молодёжный центр Фрунзенского района{% endif %}</h1>
+    <p>{% if home_settings and home_settings.subtitle %}{{ home_settings.subtitle }}{% else %}Клубы, события, добрые дела и творческие проекты — в одном живом и удобном пространстве для подростков, молодёжи и родителей.{% endif %}</p>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="{% if home_settings and home_settings.primary_button_url %}{{ home_settings.primary_button_url }}{% else %}{% url 'pages:clubs_list' %}{% endif %}">{% if home_settings and home_settings.primary_button_text %}{{ home_settings.primary_button_text }}{% else %}Найти клуб{% endif %}</a>
+      <a class="btn btn-ghost" href="{% if home_settings and home_settings.secondary_button_url %}{{ home_settings.secondary_button_url }}{% else %}{% url 'pages:events_list' %}{% endif %}">{% if home_settings and home_settings.secondary_button_text %}{{ home_settings.secondary_button_text }}{% else %}Ближайшие мероприятия{% endif %}</a>
+    </div>
+  </div>
+  <div class="hero-photo{% if home_settings and home_settings.banner_image %} hero-photo--image{% endif %}" role="img" aria-label="Фото молодёжи на городском мероприятии">
+    {% if home_settings and home_settings.banner_image %}<img src="{{ home_settings.banner_image.url }}" alt="{{ home_settings.title }}">{% else %}Фото-заглушка: сюда добавить реальные фотографии мероприятий центра{% endif %}
+  </div>
+</section>
+
+<section class="grid-2">
+  <article class="section">
+    <div class="section-head"><h2 class="section-title">Ближайшие мероприятия</h2><a class="pill-link" href="{% url 'pages:events_list' %}">Все события</a></div>
+    <div class="cards">
+      {% for event in main_events %}
+        <article class="card">
+          {% include "site/includes/card_image.html" with image=event.preview_image alt=event.title fallback=event.title %}
+          <h3>{{ event.title }}{% if event.location %} <a class="event-location-link" href="{% url 'pages:clubs_list' %}">{{ event.location.title }}</a>{% endif %}</h3>
+          <p class="meta">{{ event.start_datetime|date:"d E" }} · {{ event.start_datetime|time:"H:i" }} · {{ event.get_format_display }}</p>
+          <p>{{ event.short_description|default:event.description|truncatechars:140 }}</p>
+          <a class="pill-link" href="{{ event.get_absolute_url }}">Подробнее</a>
+        </article>
+      {% empty %}
+        <article class="card"><div class="card-media photo-placeholder">Афиша</div><h3>Мероприятия появятся здесь</h3><p class="meta">После добавления в админ-панели</p><p>Создайте опубликованное мероприятие, и оно автоматически появится на главной.</p></article>
+      {% endfor %}
+    </div>
+  </article>
+
+  <article class="section calendar-section">
+    <div class="section-head"><h2 class="section-title">Календарь</h2><a class="pill-link" href="{% url 'pages:events_list' %}">Открыть афишу</a></div>
+    <div class="calendar-app" data-event-calendar>
+      <div class="calendar-toolbar">
+        <button class="calendar-nav-btn" type="button" data-calendar-prev aria-label="Предыдущий месяц">‹</button>
+        <h3 class="calendar-current" data-calendar-month>Месяц</h3>
+        <button class="calendar-nav-btn" type="button" data-calendar-next aria-label="Следующий месяц">›</button>
+        <button class="calendar-today-btn" type="button" data-calendar-today>Сегодня</button>
+      </div>
+
+      <div class="calendar-body">
+        <div class="calendar-main">
+          <div class="calendar-weekdays" aria-hidden="true">
+            <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
+          </div>
+          <div class="calendar-grid" data-calendar-grid aria-label="Интерактивный календарь мероприятий"></div>
+        </div>
+
+        <aside class="calendar-panel" aria-live="polite">
+          <p class="calendar-selected" data-calendar-selected>Выберите дату</p>
+          <div class="calendar-events" data-calendar-events>
+            <div class="calendar-empty">Нажмите на день, чтобы посмотреть мероприятия.</div>
+          </div>
+        </aside>
+      </div>
+
+      <div class="calendar-data" hidden>
+        {% for event in calendar_events %}
+          <span
+            data-calendar-event
+            data-date="{{ event.start_datetime|date:'Y-m-d' }}"
+            data-end-date="{% if event.end_datetime %}{{ event.end_datetime|date:'Y-m-d' }}{% endif %}"
+            data-time="{{ event.start_datetime|time:'H:i' }}"
+            data-title="{{ event.title }}"
+            data-url="{{ event.get_absolute_url }}"
+            data-format="{{ event.get_format_display }}"
+            data-location="{% if event.location %}{{ event.location.title }}{% endif %}"
+          ></span>
+        {% endfor %}
+      </div>
+    </div>
+  </article>
+</section>
+
+<section class="section" id="clubs-preview">
+  <div class="section-head"><h2 class="section-title">Клубы и студии</h2><a class="pill-link" href="{% url 'pages:clubs_list' %}">Каталог клубов</a></div>
+  <div class="cards">
+    {% for club in main_clubs %}
+      <article class="card">
+        <h3>{{ club.title }}</h3>
+        <p class="meta">{% if club.age_min or club.age_max %}{{ club.age_min|default:"" }}–{{ club.age_max|default:"" }} лет · {% endif %}{% if club.direction %}{{ club.direction.title }} · {% endif %}{{ club.get_format_display }}</p>
+        <p>{{ club.short_description|default:club.description|truncatechars:120 }}</p>
+        <span class="tag {% if club.status == 'active' %}status-open{% elif club.status == 'temporarily_unavailable' %}status-soon{% else %}status-full{% endif %}">{{ club.get_status_display }}</span>
+        <div class="card-actions"><a class="pill-link" href="{{ club.get_absolute_url }}">Подробнее</a>{% if club.social_url %}<a class="pill-link" href="{{ club.social_url }}" target="_blank" rel="noreferrer">Соцсеть</a>{% endif %}</div>
+      </article>
+    {% empty %}
+      <article class="card"><h3>Клубы появятся здесь</h3><p class="meta">Добавьте клубы через админку</p><span class="tag status-soon">Ожидается наполнение</span></article>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section" style="background:linear-gradient(135deg,#3648ff40,#53d4ff40); border-color:#78a3ff;">
+  <div class="section-head"><h2 class="section-title">Доброцентр</h2><a class="pill-link" href="{% url 'pages:dobrocenter' %}">Перейти в раздел</a></div>
+  <p>Отдельное направление центра для волонтёрских инициатив: акции, наставничество, помощь городу и соседям, социальные проекты молодёжи.</p>
+</section>
+
+<section class="grid-2">
+  <article class="section">
+    <div class="section-head"><h2 class="section-title">Новости</h2><a class="pill-link" href="{% url 'pages:news_list' %}">Все новости</a></div>
+    <div class="cards">
+      {% for item in main_news %}
+        <article class="card"><h3>{{ item.title }}</h3><p class="meta">{{ item.published_at|date:"d E Y" }}</p><p>{{ item.short_description|default:item.content|truncatechars:140 }}</p><a class="pill-link" href="{{ item.get_absolute_url }}">Читать</a></article>
+      {% empty %}
+        <article class="card"><h3>Новости появятся здесь</h3><p class="meta">После публикации в админке</p><p>Опубликованные новости автоматически выводятся на главной.</p></article>
+      {% endfor %}
+    </div>
+  </article>
+
+  <article class="section interests-wheel" data-interests-wheel>
+    <div class="section-head"><h2 class="section-title">Колесо интересов</h2></div>
+    <p>Не знаешь, с чего начать? Крути колесо — и мы подскажем, что посмотреть на сайте.</p>
+    <p class="meta">Один запуск — и ты увидишь подходящее направление, клубы и активности.</p>
+    <div class="wheel-game">
+      <div class="wheel-wrap">
+        <div class="wheel-pointer" aria-hidden="true"></div>
+        <div class="wheel-disc" data-wheel-disc role="img" aria-label="Колесо интересов с направлениями">
+          <svg class="wheel-svg" viewBox="0 0 400 400" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="wheel-g1" x1="106" y1="37" x2="294" y2="200" gradientUnits="userSpaceOnUse"><stop stop-color="#b879ff"/><stop offset="1" stop-color="#6f5bff"/></linearGradient>
+              <linearGradient id="wheel-g2" x1="294" y1="37" x2="388" y2="200" gradientUnits="userSpaceOnUse"><stop stop-color="#67a1ff"/><stop offset="1" stop-color="#6d60ff"/></linearGradient>
+              <linearGradient id="wheel-g3" x1="388" y1="200" x2="294" y2="363" gradientUnits="userSpaceOnUse"><stop stop-color="#ff63bf"/><stop offset="1" stop-color="#bc55d8"/></linearGradient>
+              <linearGradient id="wheel-g4" x1="294" y1="363" x2="106" y2="363" gradientUnits="userSpaceOnUse"><stop stop-color="#774cff"/><stop offset="1" stop-color="#5d6cff"/></linearGradient>
+              <linearGradient id="wheel-g5" x1="106" y1="363" x2="12" y2="200" gradientUnits="userSpaceOnUse"><stop stop-color="#2ec8ff"/><stop offset="1" stop-color="#4d8dff"/></linearGradient>
+              <linearGradient id="wheel-g6" x1="12" y1="200" x2="106" y2="37" gradientUnits="userSpaceOnUse"><stop stop-color="#e04dff"/><stop offset="1" stop-color="#9f68ff"/></linearGradient>
+              <radialGradient id="wheel-center-glow" cx="50%" cy="50%" r="50%"><stop stop-color="#fff" stop-opacity=".18"/><stop offset=".62" stop-color="#1b0e3c"/><stop offset="1" stop-color="#0b0520"/></radialGradient>
+              <filter id="wheel-soft-shadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#070016" flood-opacity=".38"/></filter>
+            </defs>
+            <g filter="url(#wheel-soft-shadow)">
+              <path d="M 200 200 L 106 37.19 A 188 188 0 0 1 294 37.19 Z" fill="url(#wheel-g1)"/>
+              <path d="M 200 200 L 294 37.19 A 188 188 0 0 1 388 200 Z" fill="url(#wheel-g2)"/>
+              <path d="M 200 200 L 388 200 A 188 188 0 0 1 294 362.81 Z" fill="url(#wheel-g3)"/>
+              <path d="M 200 200 L 294 362.81 A 188 188 0 0 1 106 362.81 Z" fill="url(#wheel-g4)"/>
+              <path d="M 200 200 L 106 362.81 A 188 188 0 0 1 12 200 Z" fill="url(#wheel-g5)"/>
+              <path d="M 200 200 L 12 200 A 188 188 0 0 1 106 37.19 Z" fill="url(#wheel-g6)"/>
+              <circle cx="200" cy="200" r="188" fill="none" stroke="rgba(255,255,255,.46)" stroke-width="8"/>
+              <circle cx="200" cy="200" r="66" fill="url(#wheel-center-glow)" stroke="rgba(255,255,255,.28)" stroke-width="5"/>
+              <g stroke="rgba(255,255,255,.22)" stroke-width="3" stroke-linecap="round"><path d="M200 200 L106 37"/><path d="M200 200 L294 37"/><path d="M200 200 L388 200"/><path d="M200 200 L294 363"/><path d="M200 200 L106 363"/><path d="M200 200 L12 200"/></g>
+            </g>
+          </svg>
+
+          <span class="wheel-label wheel-label-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14V7m0 7h4l-1.4-4.2M3 14.2c2.2.1 3.4 1.8 5.7 1.8H20c.8 0 1.4.6 1.4 1.4v.4c0 .8-.6 1.4-1.4 1.4H7.2c-2.8 0-5-1.7-5.6-4.4"/></svg><span>Спорт</span></span>
+          <span class="wheel-label wheel-label-2"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M9.5 8.5v4l4-2-4-2Z"/><path d="M3 19h18"/></svg><span>Медиа и digital</span></span>
+          <span class="wheel-label wheel-label-3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4c2 1 3.7 2.8 4.8 5-2.6.5-4.6 2.1-5.7 4.7L10.4 17l-3.2-3.2 3.5-3.6C11.8 8 13.2 6 15 4Z"/><path d="M8.1 15.9 5 19c-.8.8-2.4.3-2.1-.9.3-1.5 1.4-2.7 3-3"/></svg><span>Творчество</span></span>
+          <span class="wheel-label wheel-label-4"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-6-3.6-8.2-7.1C2.5 10.7 3.1 8 5.7 7.3c1.5-.4 3 .2 4 1.4.9-1.2 2.5-1.8 4-1.4 2.6.7 3.2 3.4 1.9 5.6C14.2 15.3 12 17 12 17"/><path d="M3 15.5c1.6.4 3 1.3 4.2 2.7M21 15.5c-1.6.4-3 1.3-4.2 2.7"/></svg><span>Волонтёрство</span></span>
+          <span class="wheel-label wheel-label-5"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5.5A3 3 0 0 0 5.7 9 3 3 0 0 0 5 14.4 3.2 3.2 0 0 0 9 19h1V5.5H9Z"/><path d="M15 5.5A3 3 0 0 1 18.3 9a3 3 0 0 1 .7 5.4A3.2 3.2 0 0 1 15 19h-1V5.5h1Z"/><path d="M10 9H7.7M14 9h2.3M10 13H7.4M14 13h2.6"/></svg><span>Интеллект</span></span>
+          <span class="wheel-label wheel-label-6"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/><path d="m12 13 .8 1.7 1.9.2-1.4 1.3.4 1.8-1.7-.9-1.7.9.4-1.8-1.4-1.3 1.9-.2.8-1.7Z"/></svg><span>Мероприятия</span></span>
+          <div class="wheel-center">ПМК</div>
+        </div>
+      </div>
+
+      <div class="wheel-controls"><button class="btn btn-primary" type="button" data-wheel-spin>Крутить колесо</button><button class="btn btn-ghost hidden" type="button" data-wheel-reset>Попробовать ещё</button></div>
+      <article class="wheel-result hidden" data-wheel-result aria-live="polite"><h3 data-wheel-title></h3><p data-wheel-description></p><ul data-wheel-list></ul></article>
+    </div>
+  </article>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <h2 class="section-title">Карта площадок и клубов</h2>
+    <a class="pill-link" href="{% url 'pages:clubs_list' %}">Все локации</a>
+  </div>
+
+  <div style="background: #f5f5f5; padding: 1rem; border-radius: 16px; margin-bottom: 1.5rem;">
+    <div style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: flex-end;">
+      <div style="flex: 2;">
+        <input type="text" id="startPoint" placeholder="Откуда едем? (адрес или метро)" 
+               style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px;">
+      </div>
+      <div style="flex: 2;">
+        <select id="clubSelect" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px;">
+          <option value="">-- Выберите клуб --</option>
+          <option value="Санкт-Петербург, Купчинская улица, 32к1">Купчинская 32к1</option>
+          <option value="Санкт-Петербург, Купчинская улица, 23к1">Купчинская 23к1</option>
+          <option value="Санкт-Петербург, Купчинская улица, 15">Купчинская 15</option>
+          <option value="Санкт-Петербург, Пловдивская улица, 9">Пловдивская 9</option>
+          <option value="Санкт-Петербург, Бухарестская улица, 91А">Бухарестская 91А</option>
+          <option value="Санкт-Петербург, Софийская улица, 44">Софийская 44</option>
+          <option value="Санкт-Петербург, Софийская улица, 47к1">Софийская 47к1</option>
+          <option value="Санкт-Петербург, Будапештская улица, 49">Будапештская 49</option>
+          <option value="Санкт-Петербург, Будапештская улица, 33">Будапештская 33</option>
+          <option value="Санкт-Петербург, улица Олеко Дундича, 34">Олеко Дундича 34</option>
+          <option value="Санкт-Петербург, Бухарестская улица, 31к1">Бухарестская 31к1</option>
+          <option value="Санкт-Петербург, Боровая улица, 48">Боровая 48</option>
+          <option value="Санкт-Петербург, улица Димитрова, 18к1">Димитрова 18к1</option>
+          <option value="Санкт-Петербург, Бухарестская улица, 114к1">Бухарестская 114к1</option>
+          <option value="Санкт-Петербург, Софийская улица, 39к1">Софийская 39к1</option>
+          <option value="Санкт-Петербург, улица Олеко Дундича, 32">Олеко Дундича 32</option>
+        </select>
+      </div>
+      <div>
+        <button id="routeBtn" style="background: #3648ff; color: white; border: none; border-radius: 8px; padding: 10px 20px; cursor: pointer;">
+          Построить маршрут
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <iframe 
+    src="https://yandex.ru/map-widget/v1/?um=constructor%3A7dfa1e1625a1c2125dc89b4277ba9f831f379cc8b281a86fc51f654196269eff&amp;source=constructor" 
+    width="100%" 
+    height="500" 
+    frameborder="0"
+    style="border-radius: 24px;">
+  </iframe>
+</section>
+
+<script>
+  document.getElementById('routeBtn').onclick = function() {
+    const from = document.getElementById('startPoint').value.trim();
+    const to = document.getElementById('clubSelect').value;
+    if (!from) { alert('Введите ваш адрес'); return; }
+    if (!to) { alert('Выберите клуб'); return; }
+    window.open(`https://yandex.ru/maps/?rtext=${encodeURIComponent(from)}~${encodeURIComponent(to)}&rtt=auto`, '_blank');
+  };
+</script>
+{% endblock %}

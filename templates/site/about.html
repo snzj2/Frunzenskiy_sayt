@@ -1,0 +1,37 @@
+{% extends "site/base.html" %}
+{% block title %}О центре — ПМДЦ «Фрунзенский»{% endblock %}
+{% block content %}
+<p class="breadcrumbs"><a href="{% url 'pages:home' %}">Главная</a> / О центре</p>
+<section class="section"><h1 class="section-title">О центре</h1><p>Подростково-молодёжный центр Фрунзенского района Санкт-Петербурга объединяет клубы по месту жительства, творческие студии, спортивные секции и добровольческие программы для подростков и молодёжи.</p></section>
+<section class="grid-2"><article class="section"><h2>История и миссия</h2><p>Центр развивается как современное пространство возможностей, где каждый подросток может найти сообщество, наставников и дело по интересам.</p></article><article class="section"><h2>Ключевые цифры</h2><ul><li>17 подразделений в районе</li><li>60+ клубных программ</li><li>4000+ участников в год</li><li>120+ районных мероприятий</li></ul></article></section>
+<section class="section"><h2>Направления работы</h2><div class="cards"><article class="card"><h3>Спорт</h3><p>Секции, турниры, подготовка команд.</p></article><article class="card"><h3>Творчество</h3><p>Театр, музыка, танец, дизайн.</p></article><article class="card"><h3>Медиа</h3><p>Видео, фото, подкасты, блогинг.</p></article><article class="card"><h3>Добровольчество</h3><p>Акции, наставничество, помощь городу.</p></article></div></section>
+<section class="section">
+  <h2>Руководство и партнёры</h2>
+  <div class="cards leadership-grid">
+    {% for member in leadership_members %}
+      <article class="card leadership-card">
+        {% if member.photo %}
+          <img class="card-media leadership-card-photo" src="{{ member.photo.url }}" alt="{{ member.full_name }}">
+        {% else %}
+          <div class="card-media photo-placeholder" role="img" aria-label="Фото {{ member.full_name }}">Фото руководителя</div>
+        {% endif %}
+        <h3>{{ member.full_name }}</h3>
+        <p class="meta">{{ member.position }}</p>
+        {% if member.phone %}<p><a href="tel:{{ member.phone }}">{{ member.phone }}</a></p>{% endif %}
+        {% if member.email %}<p><a href="mailto:{{ member.email }}">{{ member.email }}</a></p>{% endif %}
+      </article>
+    {% empty %}
+      <article class="card leadership-card">
+        <div class="card-media photo-placeholder" role="img" aria-label="Фото руководителя">Фото руководителя</div>
+        <h3>Добавьте руководство</h3>
+        <p class="meta">Откройте админку и заполните раздел «Руководство».</p>
+      </article>
+    {% endfor %}
+  </div>
+  <div class="partners-block">
+    <h3>{{ about_settings.partners_title|default:"Партнёры" }}</h3>
+    <p class="content-text partners-text">{{ about_settings.partners_text|default:"Администрации района, школы и колледжи, молодёжные общественные объединения, городские культурные площадки." }}</p>
+  </div>
+</section>
+<section class="section"><h2>Чем мы полезны подросткам, молодёжи и родителям</h2><p>Подросткам — безопасная среда и развитие интересов. Молодёжи — проектная реализация и навыки для карьеры. Родителям — понятный маршрут развития ребёнка и поддержка специалистов центра.</p></section>
+{% endblock %}

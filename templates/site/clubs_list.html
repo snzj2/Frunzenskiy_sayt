@@ -1,0 +1,112 @@
+{% extends "site/base.html" %}
+{% block title %}Клубы и студии — ПМДЦ «Фрунзенский»{% endblock %}
+{% block content %}
+<p class="breadcrumbs"><a href="{% url 'pages:home' %}">Главная</a> / Клубы и студии</p>
+<section class="section">
+  <div class="section-head"><h1 class="section-title">Клубы и площадки</h1></div>
+  <p class="studios-subtitle">Клубы и площадки выводятся отдельными карточками. Направления относятся только к блоку «Студии и направления» ниже.</p>
+  <form class="filters" method="get">
+    <input data-search-control name="q" value="{{ q }}" placeholder="Поиск клуба или площадки">
+    <select name="format" data-filter-control="format"><option value="">Формат</option>{% for value,label in formats %}<option value="{{ value }}" {% if selected_format == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+    <button class="btn btn-primary" type="submit">Найти</button>
+  </form>
+  <div class="cards" data-list-root>
+    {% for club in page_obj %}
+      <article class="card" data-item data-format="{{ club.format }} {{ club.get_format_display|lower }}" data-location="{% if club.location %}{{ club.location.title|lower }}{% endif %}" data-map-url="{% if club.location %}{{ club.location.map_url }}{% endif %}" data-search="{{ club.title|escape }} {{ club.short_description|escape }} {{ club.description|escape }} {{ club.leader_name|escape }} {{ club.social_url|escape }}">
+        {% include "site/includes/card_image.html" with image=club.preview_image alt=club.title fallback=club.title %}
+        <h3>{{ club.title }}</h3>
+        <p class="meta">{% if club.location %}{{ club.location.address }}{% else %}Адрес уточняется{% endif %}</p>
+        <p>{{ club.short_description|default:club.description|truncatechars:150 }}</p>
+        <span class="tag {% if club.status == 'active' %}status-open{% elif club.status == 'temporarily_unavailable' %}status-soon{% else %}status-full{% endif %}">{{ club.get_status_display }}</span>
+        <div class="card-actions">
+          <a class="pill-link" href="{{ club.get_absolute_url }}">Подробнее</a>
+          {% if club.location %}<a class="pill-link" href="{{ club.location.map_url }}" target="_blank" rel="noreferrer">На карте</a>{% endif %}
+          {% if club.social_url %}<a class="pill-link" href="{{ club.social_url }}" target="_blank" rel="noreferrer">Соцсеть</a>{% endif %}
+        </div>
+      </article>
+    {% empty %}
+      <article class="card"><h3>Клубы не найдены</h3><p class="meta">Измените фильтры или добавьте клубы через админку.</p></article>
+    {% endfor %}
+  </div>
+  <p class="hidden" data-empty-state>Клубы по заданным фильтрам не найдены.</p>
+  {% include "site/includes/pagination.html" %}
+</section>
+
+<section class="section studios-section" data-studios-root>
+  <div class="section-head"><h2 class="section-title">Студии и направления</h2></div>
+  <p class="studios-subtitle">Здесь собраны студии и секции по площадкам Фрунзенского района: спорт, танец, медиа, творчество, языки, патриотика и свободное общение. Можно подобрать направление по возрасту и стоимости.</p>
+  <div class="studio-filter" data-studio-filter>
+    <div class="studio-filter-row">
+      <label>
+        <span>Направление:</span>
+        <select data-studio-direction>
+          <option value="all">Все</option>
+          {% for group in studio_groups %}<option value="{{ group.slug }}">{{ group.title }}</option>{% endfor %}
+        </select>
+      </label>
+      <label><span>Стоимость:</span><select data-studio-cost><option value="all">Любая</option><option value="free">Бесплатные занятия</option><option value="paid">Платные занятия</option></select></label>
+      <label><span>Возраст:</span><input type="number" min="0" max="35" data-studio-age placeholder="укажите возраст"></label>
+      <button class="btn btn-primary" type="button" data-studio-apply>Подобрать секцию</button>
+    </div>
+  </div>
+  <div class="studios-meta-line"><p data-studios-count>Показано {{ studios_total }} студий.</p><p>Нажмите на карточку, чтобы открыть подробную информацию о студии.</p></div>
+  <div class="studios-groups" data-studio-groups>
+    {% for group in studio_groups %}
+      <article class="studios-direction-block" data-studio-group data-direction-slug="{{ group.slug }}" data-direction-title="{{ group.title }}">
+        <div class="studios-direction-head">
+          <h3>{{ group.title }}</h3>
+          <span><b data-studio-group-count>{{ group.studios|length }}</b> студий</span>
+        </div>
+        {% if group.description %}<p>{{ group.description }}</p>{% endif %}
+        <div class="studios-cards-grid">
+          {% for studio in group.studios %}
+            <article class="studio-card" tabindex="0" data-studio-item
+              data-direction="{{ group.slug }}"
+              data-cost="{{ studio.cost_type }}"
+              data-age-min="{{ studio.age_min|default_if_none:0 }}"
+              data-age-max="{{ studio.age_max|default_if_none:99 }}"
+              data-title="{{ studio.title|escape }}"
+              data-direction-title="{{ group.title|escape }}"
+              data-description="{{ studio.short_description|default:studio.description|escape }}"
+              data-about="{{ studio.description|escape }}"
+              data-program="{{ studio.program|default:studio.schedule|escape }}"
+              data-audience="{% if studio.location %}{{ studio.location.title|escape }} · {{ studio.location.address|escape }}{% else %}Площадка уточняется{% endif %}"
+              data-important="{{ studio.important|escape }}"
+              data-age-label="{{ studio.age_label }}"
+              data-schedule="{{ studio.schedule|escape }}"
+              data-location="{% if studio.location %}{{ studio.location.title|escape }} · {{ studio.location.address|escape }}{% else %}Площадка уточняется{% endif %}"
+              data-map-url="{% if studio.location %}{{ studio.location.map_url }}{% endif %}"
+              data-detail-url="{{ studio.get_absolute_url }}">
+              {% if studio.preview_image %}<div class="studio-card-image"><img src="{{ studio.preview_image.url }}" alt="{{ studio.title }}"></div>{% endif %}
+              <div class="studio-card-top"><span class="studio-chip">{{ group.title }}</span><span class="studio-arrow">↗</span></div>
+              <h4>{{ studio.title }}</h4>
+              <p>{{ studio.short_description|default:studio.description|truncatechars:140 }}</p>
+              <div class="studio-card-tags">
+                <span>Возраст: {{ studio.age_label }}</span>
+                <span>Стоимость: {{ studio.cost_label }}</span>
+                <span>{{ studio.get_format_display }}</span>
+              </div>
+              <div class="card-actions">
+                <a class="studio-link" href="{{ studio.get_absolute_url }}">Подробнее</a>
+                {% if studio.location %}<a class="studio-link" href="{{ studio.location.map_url }}" target="_blank" rel="noreferrer">На карте</a>{% endif %}
+                {% if studio.social_url %}<a class="studio-link" href="{{ studio.social_url }}" target="_blank" rel="noreferrer">Соцсеть</a>{% elif studio.external_url %}<a class="studio-link" href="{{ studio.external_url }}" target="_blank" rel="noreferrer">Запись</a>{% endif %}
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+  <p class="{% if studios_total %}hidden{% endif %}" data-studio-empty>Студии пока не добавлены. Добавьте в админке «Направление студий», затем «Студию» — она появится здесь.</p>
+</section>
+
+<div class="studio-modal hidden" data-studio-modal aria-hidden="true">
+  <div class="studio-modal-backdrop" data-studio-modal-close></div>
+  <article class="studio-modal-panel" role="dialog" aria-modal="true" aria-label="Информация о студии">
+    <button class="studio-modal-close" type="button" data-studio-modal-close aria-label="Закрыть">×</button>
+    <p class="studio-modal-direction" data-modal-direction></p><h2 data-modal-title></h2><p class="studio-modal-description" data-modal-description></p>
+    <div class="studio-modal-tags"><span data-modal-direction-tag></span><span data-modal-age></span><span data-modal-cost></span></div>
+    <div class="studio-modal-grid"><section><h3>О студии</h3><p data-modal-about></p></section><section><h3>Что будет на занятиях</h3><p data-modal-program></p></section><section><h3>Площадка</h3><p data-modal-audience></p><p><a class="pill-link hidden" data-modal-map target="_blank" rel="noreferrer">Открыть на Яндекс Картах</a></p></section><section><h3>Важно</h3><p data-modal-important></p><p><a class="pill-link" data-modal-detail>Страница студии</a></p></section></div>
+  </article>
+</div>
+{% endblock %}

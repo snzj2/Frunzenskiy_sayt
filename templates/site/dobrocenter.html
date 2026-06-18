@@ -1,0 +1,58 @@
+{% extends "site/base.html" %}
+{% block title %}Доброцентр — ПМДЦ «Фрунзенский»{% endblock %}
+{% block content %}
+<p class="breadcrumbs"><a href="{% url 'pages:home' %}">Главная</a> / Доброцентр</p>
+<section class="hero">
+  <div>
+    <span class="badge">Доброцентр</span>
+    <h1>{% if page %}{{ page.title }}{% else %}Центр волонтёрских и социальных инициатив{% endif %}</h1>
+    <p>{% if page and page.short_description %}{{ page.short_description }}{% else %}Самостоятельный раздел для тех, кто хочет участвовать в общественно полезных проектах, акциях и программах взаимопомощи.{% endif %}</p>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="https://dobro.ru" target="_blank" rel="noreferrer">Перейти на Добро.РФ</a>
+      <a class="btn btn-ghost" href="{% url 'pages:contacts' %}">Стать волонтёром</a>
+    </div>
+  </div>
+  <div class="hero-photo{% if page and page.hero_image %} hero-photo--image{% endif %}" role="img" aria-label="Фото волонтёрской акции">
+    {% if page and page.hero_image %}<img src="{{ page.hero_image.url }}" alt="{{ page.title }}">{% else %}Фото-заглушка: добавьте фото через админку Доброцентра{% endif %}
+  </div>
+</section>
+
+<section class="section">
+  {% if page and page.content %}<p class="content-text">{{ page.content }}</p>{% else %}<p>Здесь публикуется информация о волонтёрских акциях, направлениях помощи и контактах ответственных сотрудников.</p>{% endif %}
+  {% if page %}
+    {% if page.contact_person or page.phone or page.email %}
+      <div class="dobro-contact-card">
+        <h3>Ответственный за направление</h3>
+        {% if page.contact_person %}<p>{{ page.contact_person }}</p>{% endif %}
+        {% if page.phone %}<p><a href="tel:{{ page.phone }}">{{ page.phone }}</a></p>{% endif %}
+        {% if page.email %}<p><a href="mailto:{{ page.email }}">{{ page.email }}</a></p>{% endif %}
+      </div>
+    {% endif %}
+  {% endif %}
+</section>
+
+<section class="section">
+  <div class="section-head"><h2 class="section-title">Акции Доброцентра</h2><a class="pill-link" href="{% url 'pages:contacts' %}">Предложить участие</a></div>
+  <div class="cards dobro-actions-grid">
+    {% for action in actions %}
+      <article class="card {% if action.is_highlighted %}is-highlighted{% endif %}">
+        {% include "site/includes/card_image.html" with image=action.image alt=action.title fallback=action.title %}
+        <h3>{{ action.title }}</h3>
+        <p class="meta">{{ action.schedule_label }}{% if action.location %} · {{ action.location.title }}{% endif %}</p>
+        <p>{{ action.short_description|default:action.description|truncatechars:160 }}</p>
+        <div class="card-actions">
+          {% if action.is_highlighted %}<span class="tag status-open">Выделено</span>{% endif %}
+          {% if action.location %}<a class="pill-link" href="{{ action.location.map_url }}" target="_blank" rel="noreferrer">На карте</a>{% endif %}
+          {% if action.external_url %}<a class="pill-link" href="{{ action.external_url }}" target="_blank" rel="noreferrer">Подробнее</a>{% endif %}
+        </div>
+      </article>
+    {% empty %}
+      <article class="card">
+        <h3>Акции появятся здесь</h3>
+        <p class="meta">Добавьте записи в админке: «Акции Доброцентра»</p>
+        <p>После публикации акция автоматически отобразится на странице Доброцентра.</p>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "site/base.html" %}
+{% block title %}{{ studio.title }} — Студии и направления{% endblock %}
+{% block content %}
+<p class="breadcrumbs"><a href="{% url 'pages:home' %}">Главная</a> / <a href="{% url 'pages:clubs_list' %}">Клубы и студии</a> / {{ studio.title }}</p>
+<section class="hero">
+  <div><span class="badge">{{ studio.get_format_display }}{% if studio.direction %} · {{ studio.direction.title }}{% endif %}</span><h1>{{ studio.title }}</h1><p>{{ studio.short_description|default:studio.description|truncatechars:220 }}</p></div>
+  <div class="hero-photo{% if studio.preview_image %} hero-photo--image{% endif %}" role="img" aria-label="{{ studio.title }}">{% if studio.preview_image %}<img src="{{ studio.preview_image.url }}" alt="{{ studio.title }}">{% else %}Фото-заглушка: {{ studio.title }}{% endif %}</div>
+</section>
+<section class="detail-grid">
+  <article class="section">
+    <h2>О студии</h2>
+    <p class="content-text">{{ studio.description }}</p>
+    {% if studio.program %}<h3>Что будет на занятиях</h3><p class="content-text">{{ studio.program }}</p>{% endif %}
+    {% if studio.schedule %}<h3>Расписание</h3><p class="content-text">{{ studio.schedule }}</p>{% endif %}
+    {% if studio.audience %}<h3>Кому подойдёт</h3><p class="content-text">{{ studio.audience }}</p>{% endif %}
+    {% if studio.important %}<h3>Важно</h3><p class="content-text">{{ studio.important }}</p>{% endif %}
+  </article>
+  <aside class="section detail-aside">
+    <h2>Запись</h2>
+    {% if studio.location %}<p>{{ studio.location.title }}<br>{{ studio.location.address }}</p><p><a class="pill-link" href="{{ studio.location.map_url }}" target="_blank" rel="noreferrer">Открыть на Яндекс Картах</a></p>{% endif %}
+    <p>Возраст: {{ studio.age_label }}</p>
+    <p>Стоимость: {{ studio.cost_label }}</p>
+    {% if studio.teacher_name %}<p>Педагог / руководитель: {{ studio.teacher_name }}</p>{% endif %}
+    {% if studio.contact_phone %}<p>Телефон: {{ studio.contact_phone }}</p>{% endif %}
+    {% if studio.contact_email %}<p>Email: {{ studio.contact_email }}</p>{% endif %}
+    <p class="meta">Статус: {{ studio.get_status_display }}</p>
+    {% if studio.social_url %}<p><a class="pill-link" href="{{ studio.social_url }}" target="_blank" rel="noreferrer">Соцсеть / запись</a></p>{% elif studio.external_url %}<p><a class="pill-link" href="{{ studio.external_url }}" target="_blank" rel="noreferrer">Открыть запись</a></p>{% endif %}
+    {% if studio.status == 'archived' %}<p>Студия в архиве.</p>{% else %}{% include "site/includes/application_form.html" %}{% endif %}
+  </aside>
+</section>
+{% endblock %}

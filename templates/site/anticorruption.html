@@ -1,0 +1,29 @@
+{% extends "site/base.html" %}
+{% block title %}Противодействие коррупции — ПМДЦ «Фрунзенский»{% endblock %}
+{% block content %}
+<p class="breadcrumbs"><a href="{% url 'pages:home' %}">Главная</a> / Противодействие коррупции</p>
+<section class="section">
+  <h1 class="section-title">Противодействие коррупции</h1>
+  <p>В разделе размещаются правовые акты СПб ГБУ «ПМДЦ «Фрунзенский» в сфере противодействия коррупции, планы работы и приказы учреждения.</p>
+</section>
+<section class="section">
+  <div class="section-head"><h2 class="section-title">Документы раздела</h2><a class="pill-link" href="{% url 'pages:documents' %}">Все документы</a></div>
+  <div class="cards">
+    {% for doc in documents %}
+      <article class="card">
+        <h3>{{ doc.title }}</h3>
+        <p class="meta">{% if doc.published_at %}{{ doc.published_at|date:"d E Y" }}{% else %}Дата не указана{% endif %}</p>
+        <p>{{ doc.description|default:"Официальный документ доступен для скачивания." }}</p>
+        <a class="pill-link file-link" href="{{ doc.file.url }}" target="_blank" rel="noreferrer">Скачать файл</a>
+      </article>
+    {% empty %}
+      <article class="card"><h3>Документы не загружены</h3><p class="meta">Запустите команду наполнения</p><p>Выполните <code>python manage.py seed_frunz_documents</code>, чтобы загрузить приложенные PDF-файлы.</p></article>
+    {% endfor %}
+  </div>
+</section>
+<section class="section">
+  <div class="cards">
+    <article class="card"><h3>Обратная связь</h3><p class="meta">Для обращений граждан</p><p>Используйте форму контактов для направления сообщения администрации центра.</p><a class="pill-link" href="{% url 'pages:contacts' %}">Написать обращение</a></article>
+  </div>
+</section>
+{% endblock %}
